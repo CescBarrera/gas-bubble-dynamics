@@ -1,0 +1,1582 @@
+% !TeX document-id = {56299df4-eb66-4f43-8d98-a7eb5dd549f2}
+% !TeX TXS-program:bibliography = txs:///biber
+\documentclass[12pt,a4paper]{article}
+
+% -----------------------------------------------------------------------------
+% Memoria revisada: modelització biofísica de bombolles gasoses
+% Compilació recomanada: pdflatex -> biber -> pdflatex -> pdflatex
+% -----------------------------------------------------------------------------
+
+% Llengua, codificació i tipografia
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[catalan]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% Matemàtiques, unitats i taules
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{siunitx}
+\sisetup{
+  output-decimal-marker = {,},
+  group-separator = {\,},
+  group-digits = integer,
+  group-minimum-digits = 4,
+  per-mode = symbol,
+  detect-all = true
+}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[autostyle=false]{csquotes}
+\DeclareQuoteStyle{catalan}{\textquotedblleft}{\textquotedblright}{\textquoteleft}{\textquoteright}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{referencies.bib}
+% Bibliografia lleugerament compactada per evitar una darrera pagina gairebe buida.
+\AtBeginBibliography{\small\setlength{\bibitemsep}{0.15\baselineskip}}
+
+% Disseny i figures
+\usepackage[a4paper,margin=2.6cm,headheight=15pt]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{tcolorbox}
+\usepackage{setspace}
+\onehalfspacing
+
+% Enllaços i referències internes
+\usepackage[colorlinks=true,linkcolor=darkblue,citecolor=darkblue,urlcolor=darkblue]{hyperref}
+% Els enllaços interns continuen funcionant; es desactiven només les
+% destinacions automàtiques de pàgina per evitar identificadors duplicats
+% quan la numeració passa de romana a aràbiga.
+\hypersetup{pageanchor=false}
+\hypersetup{
+  pdftitle={Modelització biofísica de la dinàmica de bombolles gasoses en un líquid idealitzat},
+  pdfauthor={Cesc Barrera Serra},
+  pdfsubject={Anàlisi radial i translacional d’una bombolla gasosa en un líquid},
+  pdfkeywords={embòlia gasosa, Rayleigh--Plesset, massa afegida, Stokes, biofísica}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\crefname{equation}{equació}{equacions}
+\Crefname{equation}{Equació}{Equacions}
+\crefname{figure}{figura}{figures}
+\Crefname{figure}{Figura}{Figures}
+\crefname{table}{taula}{taules}
+\Crefname{table}{Taula}{Taules}
+\crefname{section}{secció}{seccions}
+\Crefname{section}{Secció}{Seccions}
+
+% Colors i format
+\definecolor{darkblue}{RGB}{30,60,110}
+\definecolor{softblue}{RGB}{245,248,252}
+\definecolor{softgray}{RGB}{248,248,248}
+\usepackage{titlesec}
+\titleformat{\section}{\color{darkblue}\normalfont\Large\bfseries}{\thesection}{1em}{}[{\titlerule[0.7pt]}]
+\titleformat{\subsection}{\color{darkblue}\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Modelització biofísica de bombolles gasoses}}
+\fancyhead[R]{\small\color{darkblue}Pàgina \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0.25em}
+
+% Comandes pròpies
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Dt}{\frac{D}{Dt}}
+\newcommand{\Rey}{\mathrm{Re}}
+\newcommand{\Ca}{\mathrm{Ca}}
+\newcommand{\Ma}{m_{\mathrm{a}}}
+\newcommand{\Mf}{m_{\mathrm{f}}}
+\newcommand{\Mb}{m_{\mathrm{b}}}
+\newcommand{\Urel}{U_{\mathrm{rel}}}
+\newcommand{\Rzero}{R_0}
+\newcommand{\pinf}{p_{\infty}}
+\newcommand{\pmean}{p_{\infty,0}}
+\newcommand{\pgas}{p_{\mathrm{g}}}
+\newcommand{\ub}{u_{\mathrm{b}}}
+\newcommand{\uf}{u_{\mathrm{f}}}
+\newcommand{\um}{u_{\mathrm{m}}}
+\newcommand{\gpar}{g_{\parallel}}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+\newcommand{\dif}{\mathrm{d}}
+\numberwithin{equation}{section}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% PORTADA
+% -----------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\color{darkblue}\rule{\linewidth}{1.4pt}}\par
+  \vspace{0.9cm}
+  
+  \begin{minipage}{0.90\textwidth}
+  	\centering
+  	
+  	{\fontsize{21}{29}\selectfont
+  		\bfseries\color{darkblue}
+  		Modelització biofísica de la dinàmica\\
+  		de bombolles gasoses
+  		\par}
+  	
+  	\vspace{0.55cm}
+  	
+  	{\fontsize{17}{24}\selectfont
+  		\color{darkblue}
+  		Anàlisi radial i translacional\\
+  		en un líquid idealitzat
+  		\par}
+  	
+  \end{minipage}
+  
+  \par\vspace{0.9cm}
+  {\color{darkblue}\rule{\linewidth}{1.4pt}}\par
+  \vspace{2.0cm}
+
+  \textbf{Autor}\\[0.2cm]
+  Cesc Barrera Serra\\[1.8cm]
+  \vfill
+  {\large 2026}
+  
+  \begin{center}
+  	\fbox{%
+  		\begin{minipage}{0.91\textwidth}
+  			\small
+  			\textbf{Declaració d'autoria i ús d'eines d'intel·ligència artificial}
+  			
+  			\vspace{0.5em}
+  			
+  			Aquest treball parteix del meu plantejament del problema físic, de l'organització general del contingut i del desenvolupament inicial dels models i les seves equacions.
+  			
+  			Durant la seva elaboració, he utilitzat ChatGPT (OpenAI) com a eina d'assistència en diferents tasques: revisió i desenvolupament de deduccions matemàtiques, detecció d'inconsistències, comprovació de càlculs numèrics, millora de la redacció i preparació del codi LaTeX. També n'he utilitzat l'assistència per generar i modificar el codi de les representacions gràfiques.
+  			
+  			Les propostes i els continguts generats amb aquesta eina han estat revisats i seleccionats abans d'incorporar-los al document. Les decisions finals sobre les hipòtesis, el plantejament dels models, la interpretació dels resultats i les conclusions reflecteixen el meu criteri. Assumeixo la responsabilitat del document final, de la verificació dels resultats i de la comprensió i justificació del contingut que s'hi presenta.
+  			
+  		\end{minipage}%
+  	}
+  \end{center}
+  
+  \vspace{0.5em}
+  
+\end{titlepage}
+
+\clearpage
+\thispagestyle{empty}
+\null
+\newpage
+
+% -----------------------------------------------------------------------------
+% RESUM I ÍNDEX
+% -----------------------------------------------------------------------------
+\pagenumbering{roman}
+\section*{Resum}
+\addcontentsline{toc}{section}{Resum}
+Aquest treball desenvolupa dos models complementaris per descriure alguns aspectes físics del comportament d'una bombolla gasosa dins d'un líquid: la variació del seu radi i el moviment del seu centre. En primer lloc, es deriva l'equació de Rayleigh--Plesset a partir de la conservació de la massa, l'equació radial del moviment i les condicions de tensió a la interfície. Per tancar el problema s'introdueix una llei politròpica per a la pressió del gas, referida a un estat d'equilibri. També s'obté una aproximació lineal per a petites oscil·lacions radials.
+
+En segon lloc, es formula un model translacional unidimensional basat en l'equació de moviment d'una partícula petita en un flux: arrossegament de Stokes, flotabilitat, força associada a l'acceleració del fluid no pertorbat i massa afegida. La massa afegida es dedueix mitjançant el potencial de velocitat d'una esfera en un líquid ideal. A partir del balanç resultant es resol el cas d'un flux sinusoidal i s'avalua un exemple numèric.
+
+Els resultats són teòrics i depenen d'hipòtesis fortes: geometria esfèrica, medi homogeni i incompressible, aproximació newtoniana, interfície immobilitzada per al càlcul de l'arrossegament i absència de parets vasculars. Per això, el treball no constitueix un model clínic predictiu ni permet estimar directament el risc individual d'ictus. El seu propòsit és explicitar les equacions, les hipòtesis i els ordres de magnitud que intervenen en una descripció biofísica elemental.
+
+\newpage
+\tableofcontents
+\newpage
+\pagenumbering{arabic}
+
+% -----------------------------------------------------------------------------
+% NOMENCLATURA
+% -----------------------------------------------------------------------------
+\section*{Nomenclatura i variables}
+\addcontentsline{toc}{section}{Nomenclatura i variables}
+\small
+\begin{longtable}{>{\centering\arraybackslash}p{2.5cm} p{8.0cm} p{3.0cm}}
+\toprule
+\textbf{Símbol} & \textbf{Descripció} & \textbf{Unitats SI}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Símbol} & \textbf{Descripció} & \textbf{Unitats SI}\\
+\midrule
+\endhead
+$R(t)$ & Radi instantani de la bombolla & \si{m}\\
+$R_0$ & Radi de referència o d'equilibri & \si{m}\\
+$V_b$ & Volum de la bombolla & \si{m^3}\\
+$\rho_f$ & Densitat del líquid circumdant & \si{kg.m^{-3}}\\
+$\rho_g$ & Densitat del gas & \si{kg.m^{-3}}\\
+$\mu$ & Viscositat dinàmica efectiva del líquid & \si{Pa.s}\\
+$\gamma$ & Tensió superficial de la interfície & \si{N.m^{-1}}\\
+$p_B$ & Pressió total a l'interior de la bombolla & \si{Pa}\\
+$p_{\infty}$ & Pressió del líquid lluny de la bombolla & \si{Pa}\\
+$\Delta p_a$ & Amplitud de la variació de pressió imposada & \si{Pa}\\
+$\kappa$ & Exponent politròpic del gas & adimensional\\
+$\omega$ & Freqüència angular de l'excitació & \si{rad.s^{-1}}\\
+$\omega_0$ & Freqüència natural angular de les oscil·lacions radials & \si{rad.s^{-1}}\\
+$\beta$ & Coeficient d'amortiment radial & \si{s^{-1}}\\
+$\alpha$ & Coeficient de l'acceleració material del fluid en el model translacional & adimensional\\
+$G$ & Acceleració gravitatòria efectiva per unitat de massa en el model 1D & \si{m.s^{-2}}\\
+$u_T$ & Velocitat terminal del model translacional & \si{m.s^{-1}}\\
+$\tau$ & Temps de relaxació translacional, $1/K$ & \si{s}\\
+$a_f$ & Acceleració material local del líquid no pertorbat & \si{m.s^{-2}}\\
+$C_D$ & Coeficient dimensional d'arrossegament lineal, $6\pi\mu R$ & \si{kg.s^{-1}}\\
+$p_L$ & Pressió del líquid a la interfície & \si{Pa}\\
+$p_{B0}$ & Pressió absoluta del gas en l'estat d'equilibri & \si{Pa}\\
+$\nu$ & Viscositat cinemàtica del líquid, $\mu/\rho_f$ & \si{m^2.s^{-1}}\\
+$t_\nu$ & Temps de difusió viscosa a escala $R$, $R^2/\nu$ & \si{s}\\
+$\chi$ & Paràmetre de freqüència no estacionària, $\omega R^2/\nu$ & adimensional\\
+$\vect{u}$ & Camp de velocitat del líquid & \si{m.s^{-1}}\\
+$\uf$ & Velocitat local del fluid de fons & \si{m.s^{-1}}\\
+$\ub$ & Velocitat del centre de la bombolla & \si{m.s^{-1}}\\
+$\um$ & Velocitat mitjana del fluid en el model 1D & \si{m.s^{-1}}\\
+$U_a$ & Amplitud de la pulsació de velocitat del fluid & \si{m.s^{-1}}\\
+$K$ & Coeficient de relaxació translacional & \si{s^{-1}}\\
+$\phi$ & Potencial de velocitat & \si{m^2.s^{-1}}\\
+$\Ma$ & Massa afegida del líquid & \si{kg}\\
+$\Mf$ & Massa de líquid desplaçada, $\rho_fV_b$ & \si{kg}\\
+$\Mb$ & Massa de gas de la bombolla & \si{kg}\\
+$g_{\parallel}$ & Component de la gravetat sobre l'eix de moviment & \si{m.s^{-2}}\\
+$\Rey$ & Nombre de Reynolds basat en el diàmetre de la bombolla & adimensional\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+% -----------------------------------------------------------------------------
+% INTRODUCCIÓ
+% -----------------------------------------------------------------------------
+\section{Introducció}
+
+L'entrada de gas al sistema vascular pot alterar el transport sanguini i, en determinades circumstàncies, produir una embòlia gasosa. Les conseqüències depenen de la via d'entrada, del volum i de la distribució del gas, de la localització vascular i de la resposta fisiològica. L'embòlia gasosa pot ser venosa o arterial; no totes les situacions impliquen necessàriament una embòlia cerebral ni un ictus, però l'afectació de la circulació arterial cerebral pot tenir conseqüències greus \cite{muth_shank_2000}.
+
+Des del punt de vista de la mecànica de fluids, una bombolla és una interfície mòbil entre dues fases. La seva evolució pot implicar canvis de volum, deformació, moviment relatiu respecte del líquid, intercanvi de gas i interacció amb les parets. Una descripció completa exigiria resoldre un problema multifàsic amb geometria i condicions de contorn variables. Aquesta memòria n'estudia dues parts idealitzades: la dinàmica radial d'una bombolla esfèrica i la translació del seu centre.
+
+La dinàmica radial es descriu mitjançant l'equació de Rayleigh--Plesset, que relaciona l'acceleració de la interfície amb la diferència de pressió, la tensió superficial i la viscositat del líquid \cite{plesset_prosperetti_1977,qin_caskey_ferrara_2009}. La dinàmica translacional es formula a partir del balanç de forces d'una esfera petita en un flux, incloent-hi la flotabilitat, l'arrossegament viscós, l'acceleració del fluid de fons i la massa afegida \cite{maxey_riley_1983,batchelor_1967}.
+
+\subsection{Objectius}
+Els objectius concrets són:
+\begin{enumerate}[label=\arabic*)]
+  \item derivar pas a pas l'equació radial de Rayleigh--Plesset i especificar la llei constitutiva necessària per determinar la pressió del gas;
+  \item obtenir una aproximació lineal de les petites oscil·lacions al voltant d'un radi d'equilibri;
+  \item justificar la força d'arrossegament de Stokes i deduir la massa afegida d'una esfera;
+  \item formular i resoldre una equació translacional unidimensional per a un flux constant i per a un flux sinusoidal;
+  \item comprovar els ordres de magnitud i identificar les limitacions que impedeixen interpretar els resultats com a prediccions clíniques.
+\end{enumerate}
+
+\subsection{Abast i criteri d'interpretació}
+Al llarg del text es distingeix entre una \emph{deducció matemàtica} —conseqüència de les equacions i hipòtesis declarades— i una \emph{interpretació fisiològica}, que necessita dades i validació addicionals. Els paràmetres numèrics s'utilitzen com a exemple d'ordre de magnitud, no com a valors universals de la sang ni com a descripció d'un vas concret.
+
+% -----------------------------------------------------------------------------
+% HIPÒTESIS
+% -----------------------------------------------------------------------------
+\section{Hipòtesis i marc físic}
+
+Els dos models comparteixen la idea d'una bombolla gasosa immersa en un líquid, però no utilitzen exactament les mateixes hipòtesis. És important no confondre'ls ni presentar-los com una simulació multifísica completament acoblada.
+
+\subsection{Hipòtesis del model radial}
+Per obtenir l'equació radial s'assumeix que:
+\begin{enumerate}[label=R\arabic*.]
+  \item la bombolla és esfèrica i el seu radi és una funció del temps, $R=R(t)$;
+  \item el líquid és incompressible, de densitat constant $\rho_f$, i el moviment exterior és radial i simètric;
+  \item el líquid es modela com a newtonià amb viscositat dinàmica constant $\mu$;
+  \item el líquid és prou extens perquè la pressió lluny de la bombolla es pugui representar per $p_{\infty}(t)$;
+  \item la tensió superficial $\gamma$ és constant;
+  \item no es modelen la difusió de gas a través de la interfície, la vaporització/condensació, la compressibilitat del líquid ni la deformació de la bombolla.
+\end{enumerate}
+
+Aquestes són les hipòtesis de la forma clàssica de Rayleigh--Plesset. Quan les variacions de radi són molt ràpides o les velocitats de la interfície s'aproximen a la velocitat del so del líquid, caldria una formulació compressible més completa \cite{plesset_prosperetti_1977,brennen_1995}.
+
+\subsection{Hipòtesis del model translacional}
+Per al moviment del centre de la bombolla s'assumeix que:
+\begin{enumerate}[label=T\arabic*.]
+  \item el radi es manté aproximadament constant durant l'interval de temps estudiat;
+  \item la bombolla és prou petita respecte de l'escala espacial del flux perquè aquest es pugui considerar localment uniforme;
+  \item la interfície es comporta, a efectes de l'arrossegament, com una superfície pràcticament immobilitzada; aquesta és una aproximació, no una propietat universal de les bombolles;
+  \item el nombre de Reynolds basat en la velocitat relativa és petit, de manera que es pot emprar l'arrossegament de Stokes;
+  \item es considera un líquid no confinat, és a dir, es negligeixen inicialment les correccions degudes a les parets vasculars;
+  \item per obtenir una equació diferencial ordinària manejable s'ometen la força de Basset (memòria viscosa), les forces de sustentació i les correccions per gradients espacials. Aquesta omissió és una truncació del model, no una afirmació que la memòria viscosa sigui sempre negligible; se n'avalua l'ordre de magnitud a la discussió. També s'ometen la deformació i la fragmentació.
+\end{enumerate}
+
+La sang és una suspensió de cèl·lules i no té una viscositat única independent del diàmetre del vas, del cabal i de l'hematòcrit. En microvasos caldria utilitzar una viscositat aparent adequada i, sovint, un model reològic més detallat \cite{secomb_pries_2013}. Per tant, $\mu$ s'interpretarà aquí com un paràmetre efectiu constant d'un model simplificat.
+
+% -----------------------------------------------------------------------------
+% DINÀMICA RADIAL
+% -----------------------------------------------------------------------------
+\section{Dinàmica radial de la bombolla}
+
+En aquesta secció es determina com varia el radi $R(t)$ d'una bombolla esfèrica quan la pressió exterior canvia amb el temps. La deducció es divideix en quatre passos: camp de velocitats, equació del moviment del líquid, condició de tensió a la interfície i llei de pressió del gas.
+
+\subsection{Camp de velocitats a partir de la conservació de la massa}
+
+Per a un líquid incompressible, la conservació local de la massa és
+\begin{equation}
+  \nabla\cdot\vect{u}=0.
+  \label{eq:incompressibilitat}
+\end{equation}
+En coordenades esfèriques, si el moviment és purament radial, les components angulars són nul·les:
+\[
+  u_{\theta}=0,\qquad u_{\varphi}=0.
+\]
+La divergència d'un camp radial $u(r,t)\,\vect{e}_r$ és
+\[
+  \nabla\cdot\vect{u}=\frac{1}{r^2}\frac{\partial}{\partial r}(r^2u).
+\]
+Substituint-ho a \cref{eq:incompressibilitat}:
+\begin{equation}
+  \frac{1}{r^2}\frac{\partial}{\partial r}(r^2u)=0
+  \quad\Longrightarrow\quad
+  \frac{\partial}{\partial r}(r^2u)=0.
+\end{equation}
+Aquesta derivada és nul·la respecte de $r$, de manera que $r^2u$ només pot dependre del temps:
+\begin{equation}
+  r^2u(r,t)=C(t).
+  \label{eq:continuity_C}
+\end{equation}
+La condició cinemàtica a la interfície estableix que el líquid no travessa la superfície. Per tant, la velocitat radial del líquid just a la paret és igual a la velocitat de la paret:
+\[
+  u(R(t),t)=\dot R(t).
+\]
+Avaluant \cref{eq:continuity_C} a $r=R(t)$ obtenim
+\[
+  R^2\dot R=C(t).
+\]
+Substituint aquesta constant a l'expressió general queda el camp de velocitats exterior:
+\begin{equation}
+  \boxed{u(r,t)=\frac{R^2(t)\dot R(t)}{r^2},\qquad r\geq R(t).}
+  \label{eq:radial_velocity}
+\end{equation}
+Aquesta expressió és una conseqüència directa de la simetria esfèrica, la incompressibilitat i la condició cinemàtica a la superfície.
+
+\subsection{Equació radial del moviment del líquid}
+
+Considerem ara l'equació de quantitat de moviment per a un líquid newtonià incompressible:
+\begin{equation}
+  \rho_f\left(\frac{\partial\vect{u}}{\partial t}+\vect{u}\cdot\nabla\vect{u}\right)
+  =-\nabla p+\mu\nabla^2\vect{u}+\rho_f\vect{g}.
+  \label{eq:navier_stokes}
+\end{equation}
+En una deducció radial idealitzada, el terme de gravetat es pot absorbir en la pressió hidrostàtica. Comprovem que el terme viscós del volum desapareix en aquesta geometria. Per a un camp vectorial purament radial, el laplacià vectorial té component radial
+\[
+  (\nabla^2\vect{u})_r=\frac{\partial^2u}{\partial r^2}
+  +\frac{2}{r}\frac{\partial u}{\partial r}-\frac{2u}{r^2}.
+\]
+Si $u=C(t)r^{-2}$, llavors
+\[
+  \frac{\partial u}{\partial r}=-2Cr^{-3},
+  \qquad \frac{\partial^2u}{\partial r^2}=6Cr^{-4},
+\]
+i, per tant,
+\[
+  (\nabla^2\vect{u})_r=6Cr^{-4}-4Cr^{-4}-2Cr^{-4}=0.
+\]
+Això no vol dir que la viscositat no intervingui en el problema: la seva contribució reapareix a la condició de tensió normal a la interfície, que es deriva a l'apartat següent. Amb aquesta observació, l'equació radial del moviment queda
+\begin{equation}
+  \rho_f\left(\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial r}\right)
+  =-\frac{\partial p}{\partial r}.
+  \label{eq:euler_radial}
+\end{equation}
+
+\paragraph{Derivada temporal local.}
+A partir de \cref{eq:radial_velocity}, mantenint $r$ fix:
+\begin{align}
+  \frac{\partial u}{\partial t}
+  &=\frac{1}{r^2}\frac{\dif}{\dif t}(R^2\dot R)\\
+  &=\frac{1}{r^2}\left(2R\dot R^2+R^2\ddot R\right).
+  \label{eq:du_dt_radial}
+\end{align}
+
+\paragraph{Terme convectiu.}
+Derivant respecte de $r$:
+\[
+  \frac{\partial u}{\partial r}
+  =-2\frac{R^2\dot R}{r^3}.
+\]
+Multiplicant per $u=R^2\dot R/r^2$:
+\begin{equation}
+  u\frac{\partial u}{\partial r}
+  =-2\frac{R^4\dot R^2}{r^5}.
+  \label{eq:convective_radial}
+\end{equation}
+
+\paragraph{Integració entre la interfície i el líquid llunyà.}
+Substituint \cref{eq:du_dt_radial,eq:convective_radial} a \cref{eq:euler_radial} i integrant respecte de $r$ des de $R$ fins a $\infty$:
+\begin{align}
+  p_L-p_{\infty}
+  &=\rho_f\int_R^{\infty}
+  \left[
+  \frac{2R\dot R^2+R^2\ddot R}{r^2}
+  -\frac{2R^4\dot R^2}{r^5}
+  \right]\dif r.
+  \label{eq:pressure_integral}
+\end{align}
+Aquí $p_L$ és la pressió del líquid a la paret, en el sentit de la pressió dinàmica que apareix a l'equació radial. En calcular les integrals per separat:
+\[
+  \int_R^{\infty}\frac{1}{r^2}\dif r=\left[-\frac{1}{r}\right]_R^{\infty}=\frac{1}{R},
+\]
+\[
+  \int_R^{\infty}\frac{1}{r^5}\dif r
+  =\left[-\frac{1}{4r^4}\right]_R^{\infty}=\frac{1}{4R^4}.
+\]
+Per tant,
+\begin{align*}
+  p_L-p_{\infty}
+  &=\rho_f\left[
+  \frac{2R\dot R^2+R^2\ddot R}{R}
+  -2R^4\dot R^2\frac{1}{4R^4}
+  \right]\\
+  &=\rho_f\left[2\dot R^2+R\ddot R-\frac{1}{2}\dot R^2\right].
+\end{align*}
+Agrupant els termes obtenim
+\begin{equation}
+  \boxed{p_L-p_{\infty}
+  =\rho_f\left(R\ddot R+\frac{3}{2}\dot R^2\right).}
+  \label{eq:rayleigh_pressure}
+\end{equation}
+Aquesta és la relació de Rayleigh per al moviment radial del líquid. Encara no és l'equació final de la bombolla, perquè cal expressar $p_L$ mitjançant les tensions a la interfície.
+
+\subsection{Salt de pressió per tensió superficial}
+
+La tensió superficial és l'energia necessària per crear unitat d'àrea d'interfície. Per a una bombolla esfèrica amb una sola interfície gas-líquid:
+\[
+  A_s=4\pi R^2,\qquad V_b=\frac{4}{3}\pi R^3.
+\]
+Si el radi augmenta una quantitat infinitesimal $\dif R$, els increments d'àrea i volum són
+\[
+  \dif A_s=8\pi R\dif R,\qquad
+  \dif V_b=4\pi R^2\dif R.
+\]
+El treball diferencial de la diferència de pressió entre el gas i el líquid és $(p_B-p_L)\dif V_b$. L'augment d'energia superficial és $\gamma\dif A_s$. Igualant-los en un procés virtual quasiestàtic:
+\[
+  (p_B-p_L)\dif V_b=\gamma\dif A_s.
+\]
+Dividint per $\dif V_b$ i substituint els increments:
+\begin{align}
+  p_B-p_L
+  &=\gamma\frac{\dif A_s}{\dif V_b}
+  =\gamma\frac{8\pi R\dif R}{4\pi R^2\dif R}\\
+  &=\frac{2\gamma}{R}.
+\end{align}
+Així, la llei de Laplace per a una interfície esfèrica és
+\begin{equation}
+  \boxed{p_B-p_L=\frac{2\gamma}{R}.}
+  \label{eq:laplace}
+\end{equation}
+El factor és $2$ perquè una bombolla gas-líquid té una sola superfície. Una pel·lícula de sabó té dues superfícies i, en el cas ideal corresponent, el factor seria $4$.
+
+\subsection{Contribució viscosa a la tensió normal}
+
+La viscositat no s'ha d'afegir com un terme arbitrari: entra a través de la tensió normal del líquid a la interfície. Per a un fluid newtonià, la component radial del tensor de tensions és
+\begin{equation}
+  \sigma_{rr}^{(L)}=-p_L+2\mu\frac{\partial u}{\partial r}.
+  \label{eq:stress_rr}
+\end{equation}
+De \cref{eq:radial_velocity}:
+\[
+  \frac{\partial u}{\partial r}=-2\frac{R^2\dot R}{r^3}.
+\]
+A la superfície, $r=R$:
+\begin{equation}
+  \left.\frac{\partial u}{\partial r}\right|_{r=R}
+  =-2\frac{\dot R}{R}.
+\end{equation}
+Per tant,
+\begin{equation}
+  \sigma_{rr}^{(L)}(R)=-p_L-\frac{4\mu\dot R}{R}.
+\end{equation}
+La tensió normal del gas, considerat com un medi de pressió uniforme i amb viscositat negligible, és $\sigma_{rr}^{(g)}=-p_B$. Amb la convenció de normal escollida, el salt de tensió per a una interfície esfèrica imposa
+\[
+  \sigma_{rr}^{(L)}-\sigma_{rr}^{(g)}=\frac{2\gamma}{R}.
+\]
+Substituint les dues tensions:
+\[
+  -p_L-\frac{4\mu\dot R}{R}+p_B=\frac{2\gamma}{R}.
+\]
+Aïllant $p_L$:
+\begin{equation}
+  \boxed{p_L=p_B-\frac{2\gamma}{R}-\frac{4\mu\dot R}{R}.}
+  \label{eq:wall_pressure}
+\end{equation}
+El signe del terme viscós té una interpretació física: si la bombolla s'expandeix ($\dot R>0$), la pressió líquida a la paret és inferior a la pressió interna en una quantitat addicional associada a la dissipació viscosa; si es comprimeix, el signe del terme canvia.
+
+\subsection{Equació de Rayleigh--Plesset}
+
+Ara substituïm la condició de tensió \cref{eq:wall_pressure} a l'expressió de la pressió radial \cref{eq:rayleigh_pressure}:
+\[
+  p_B-\frac{2\gamma}{R}-\frac{4\mu\dot R}{R}-p_{\infty}
+  =\rho_f\left(R\ddot R+\frac{3}{2}\dot R^2\right).
+\]
+Reordenant els termes:
+\begin{equation}
+  \boxed{
+  \rho_f\left(R\ddot R+\frac{3}{2}\dot R^2\right)
+  =p_B-p_{\infty}(t)-\frac{2\gamma}{R}-\frac{4\mu\dot R}{R}.}
+  \label{eq:RP_general}
+\end{equation}
+Aquesta és l'equació de Rayleigh--Plesset en la seva forma clàssica per a un líquid incompressible i una interfície esfèrica \cite{plesset_prosperetti_1977,brennen_1995}.
+
+\subsection{Tancament termodinàmic: pressió del gas}
+
+L'equació \cref{eq:RP_general} conté la incògnita $p_B(t)$. Per tant, encara no és un problema diferencial tancat: cal una relació entre la pressió interna i el radi.
+
+Una aproximació habitual consisteix a suposar que el gas segueix una transformació politròpica:
+\begin{equation}
+  p_B V_b^{\kappa}=\text{constant},
+  \label{eq:polytropic_law}
+\end{equation}
+on $\kappa$ és l'exponent politròpic. Per a un procés idealitzat isoterm, $\kappa=1$; per a una compressió/expansió adiabàtica d'un gas ideal, $\kappa$ s'aproxima a la seva raó de calors específiques. El valor efectiu depèn de la transferència de calor i de l'escala temporal del procés \cite{qin_caskey_ferrara_2009,plesset_prosperetti_1977}.
+
+Com que $V_b=4\pi R^3/3$, la llei \cref{eq:polytropic_law} es pot escriure
+\[
+  p_B R^{3\kappa}=\text{constant}.
+\]
+Si $R=R_0$ correspon a un estat d'equilibri sense excitació externa, la pressió del líquid llunyà és $p_{\infty,0}$ i la velocitat radial és nul·la. Aplicant \cref{eq:RP_general} amb $\dot R=\ddot R=0$:
+\[
+  0=p_{B0}-p_{\infty,0}-\frac{2\gamma}{R_0}.
+\]
+Així,
+\begin{equation}
+  p_{B0}=p_{\infty,0}+\frac{2\gamma}{R_0}.
+  \label{eq:equilibrium_gas_pressure}
+\end{equation}
+La llei politròpica queda, doncs,
+\begin{equation}
+  \boxed{p_B(R)=\left(p_{\infty,0}+\frac{2\gamma}{R_0}\right)
+  \left(\frac{R_0}{R}\right)^{3\kappa}.}
+  \label{eq:gas_closure}
+\end{equation}
+En aquesta expressió es tracta $p_B$ com la pressió total del gas i s'ignoren, explícitament, la contribució independent del vapor, la difusió de gas dissolt i els canvis de composició. En un model més detallat aquests efectes s'haurien d'afegir per separat.
+
+\subsection{Pressió exterior pulsàtil i model radial tancat}
+
+Per representar de manera elemental una variació periòdica de la pressió lluny de la bombolla, escrivim
+\begin{equation}
+  p_{\infty}(t)=p_{\infty,0}+\Delta p_a\sin(\omega t),
+  \label{eq:pressure_pulse}
+\end{equation}
+on $\Delta p_a$ és una amplitud de pressió (en pascals), no una amplitud de velocitat. Substituint \cref{eq:gas_closure,eq:pressure_pulse} a \cref{eq:RP_general} s'obté el problema diferencial tancat:
+\begin{equation}
+  \boxed{
+  \begin{aligned}
+  \rho_f\left(R\ddot R+\frac{3}{2}\dot R^2\right)
+  ={}&\left(p_{\infty,0}+\frac{2\gamma}{R_0}\right)
+  \left(\frac{R_0}{R}\right)^{3\kappa}\\
+  &-p_{\infty,0}-\Delta p_a\sin(\omega t)
+  -\frac{2\gamma}{R}-\frac{4\mu\dot R}{R}.
+  \end{aligned}}
+  \label{eq:RP_closed}
+\end{equation}
+Es pot resoldre numèricament si es fixen $R(0)$ i $\dot R(0)$, a més dels paràmetres del model. En absència de forçament, $R=R_0$ i $\dot R=0$ és una solució d'equilibri per construcció.
+
+\subsection{Linealització per a petites oscil·lacions}
+
+La forma no lineal de \cref{eq:RP_closed} no sempre permet obtenir una solució analítica senzilla. Si les oscil·lacions són petites respecte del radi d'equilibri, podem introduir
+\begin{equation}
+  R(t)=R_0[1+x(t)],\qquad |x(t)|\ll 1.
+  \label{eq:small_osc}
+\end{equation}
+Les derivades són
+\[
+  \dot R=R_0\dot x,\qquad \ddot R=R_0\ddot x.
+\]
+A primer ordre en $x$, el terme $\dot R^2$ és de segon ordre i es negligeix, mentre que
+\[
+  R\ddot R=R_0^2(1+x)\ddot x\simeq R_0^2\ddot x,
+\]
+perquè el producte $x\ddot x$ també és de segon ordre.
+
+Per desenvolupar la pressió del gas fem servir
+\[
+  \left(\frac{R_0}{R}\right)^{3\kappa}
+  =(1+x)^{-3\kappa}
+  \simeq 1-3\kappa x,
+\]
+que és el desenvolupament de Taylor de $(1+x)^{-3\kappa}$ al voltant de $x=0$. Igualment,
+\[
+  \frac{1}{R}=\frac{1}{R_0(1+x)}
+  \simeq\frac{1}{R_0}(1-x),
+  \qquad
+  \frac{\dot R}{R}=\frac{\dot x}{1+x}\simeq\dot x.
+\]
+Definim, per comoditat, $p_{B0}=p_{\infty,0}+2\gamma/R_0$. El membre dret de \cref{eq:RP_closed}, a primer ordre, és
+\begin{align*}
+  &p_{B0}(1-3\kappa x)-p_{\infty,0}-\Delta p_a\sin(\omega t)
+  -\frac{2\gamma}{R_0}(1-x)-4\mu\dot x\\
+  &\quad=\underbrace{\left(p_{B0}-p_{\infty,0}-\frac{2\gamma}{R_0}\right)}_{=0}
+  -\left(3\kappa p_{B0}-\frac{2\gamma}{R_0}\right)x
+  -4\mu\dot x-\Delta p_a\sin(\omega t).
+\end{align*}
+El terme constant desapareix perquè $R_0$ satisfà la condició d'equilibri. Igualant amb el membre esquerre $\rho_fR_0^2\ddot x$ i agrupant:
+\begin{equation}
+  \boxed{
+  \ddot x+2\beta\dot x+\omega_0^2x
+  =-\frac{\Delta p_a}{\rho_fR_0^2}\sin(\omega t),}
+  \label{eq:linear_radial}
+\end{equation}
+on s'han definit
+\begin{equation}
+  \boxed{\beta=\frac{2\mu}{\rho_fR_0^2},\qquad
+  \omega_0^2=\frac{3\kappa p_{B0}-2\gamma/R_0}{\rho_fR_0^2}.}
+  \label{eq:radial_frequency}
+\end{equation}
+La magnitud $\omega_0$ és la freqüència natural angular del model lineal i $\beta$ és el coeficient d'amortiment en la forma estàndard de l'oscil·lador. L'equilibri lineal és estable davant petites pertorbacions si el terme restaurador és positiu:
+\begin{equation}
+  3\kappa p_{B0}-\frac{2\gamma}{R_0}>0.
+\end{equation}
+
+Per determinar la resposta estacionària, definim
+\[
+  F=\frac{\Delta p_a}{\rho_fR_0^2},
+  \qquad \delta=\omega_0^2-\omega^2,
+  \qquad c=2\beta\omega.
+\]
+L'equació forçada és $\ddot x+2\beta\dot x+\omega_0^2x=-F\sin(\omega t)$. Busquem una solució particular de la mateixa freqüència que l'excitació:
+\[
+  x_p(t)=A\sin(\omega t)+B\cos(\omega t).
+\]
+Les derivades són
+\[
+  \dot x_p=A\omega\cos(\omega t)-B\omega\sin(\omega t),
+  \qquad
+  \ddot x_p=-A\omega^2\sin(\omega t)-B\omega^2\cos(\omega t).
+\]
+Substituint a l'equació diferencial i agrupant els termes en sinus i cosinus:
+\[
+  (\delta A-cB)\sin(\omega t)
+  +(cA+\delta B)\cos(\omega t)=-F\sin(\omega t).
+\]
+Perquè aquesta igualtat sigui certa per a tot $t$, han de coincidir els dos coeficients:
+\[
+  \begin{cases}
+    \delta A-cB=-F,\\
+    cA+\delta B=0.
+  \end{cases}
+\]
+Multiplicant la primera equació per $\delta$, la segona per $c$ i sumant, obtenim
+\[
+  (\delta^2+c^2)A=-F\delta
+  \quad\Longrightarrow\quad
+  A=-\frac{F\delta}{\delta^2+c^2}.
+\]
+Multiplicant la primera per $-c$, la segona per $\delta$ i sumant:
+\[
+  (\delta^2+c^2)B=Fc
+  \quad\Longrightarrow\quad
+  B=\frac{Fc}{\delta^2+c^2}.
+\]
+L'amplitud de $x_p=A\sin(\omega t)+B\cos(\omega t)$ és $X=\sqrt{A^2+B^2}$. Per tant,
+\begin{align}
+  X&=\sqrt{\frac{F^2\delta^2+F^2c^2}{(\delta^2+c^2)^2}}
+  =\frac{F}{\sqrt{\delta^2+c^2}}\\
+  &=\boxed{\frac{\Delta p_a/(\rho_fR_0^2)}
+  {\sqrt{(\omega_0^2-\omega^2)^2+(2\beta\omega)^2}}.}
+  \label{eq:radial_amplitude}
+\end{align}
+El desfasament queda determinat pels valors de $A$ i $B$, i depèn de la freqüència imposada, la freqüència natural i l'amortiment. La fórmula només és vàlida mentre $|x|$ sigui prou petit perquè els termes quadràtics puguin ignorar-se.
+
+\subsection{Ordres de magnitud i interpretació de la pressió}
+
+Per il·lustrar el salt de Laplace, considerem el radi de referència $R_0=\SI{50}{\micro\meter}$ i una tensió superficial efectiva $\gamma=\SI{0.056}{N.m^{-1}}$. El salt de pressió és
+\begin{align}
+  \Delta p_{\mathrm{surf}}
+  &=\frac{2\gamma}{R_0}
+  =\frac{2\times\num{0.056}}{\num{5.0}\times10^{-5}}\\
+  &=\SI{2240}{Pa}.
+\end{align}
+Si es compara amb una pressió arterial mitjana transmural de \SI{100}{mmHg}, és a dir, aproximadament \SI{13.3}{kPa}, el quocient és
+\begin{equation}
+  \frac{\Delta p_{\mathrm{surf}}}{\SI{13.3}{kPa}}
+  \simeq \num{0.168}\simeq \num{16.8}\%.
+\end{equation}
+Aquesta comparació indica que el salt de Laplace pot ser del mateix ordre que una fracció apreciable de la pressió transmural considerada. No significa, però, que sigui una fracció universal de la pressió arterial ni que permeti predir per si sol una oclusió.
+
+Cal distingir pressió absoluta i pressió manomètrica. A la llei del gas s'han d'utilitzar pressions absolutes. Si es pren una atmosfera de referència de \SI{101.325}{kPa}, una pressió mitjana manomètrica de \SI{13.3}{kPa} correspon a
+\[
+  p_{\infty,0}^{\mathrm{abs}}
+  =\SI{101.325}{kPa}+\SI{13.3}{kPa}
+  =\SI{114.625}{kPa}\simeq\SI{114.6}{kPa}.
+\]
+La pressió d'equilibri del gas en el model queda, aleshores,
+\[
+  p_{B0}=\SI{114.625}{kPa}+\SI{2.240}{kPa}
+  =\SI{116.865}{kPa}\simeq\SI{116.9}{kPa}.
+\]
+
+Una disminució de la pressió exterior, si la pressió interna del gas no canvia instantàniament, augmenta inicialment la diferència $p_B-p_{\infty}$. Per tant, la tendència immediata del model és cap a l'expansió de la bombolla, no cap a la compressió. La resposta posterior depèn de l'evolució termodinàmica del gas, de la viscositat, de la tensió superficial i de l'intercanvi de gas. No és correcte afirmar que la hipotensió, per si mateixa, impedeix que la bombolla es comprimeixi.
+
+\subsection{Exemple de freqüència natural: interpretació prudent}
+
+Amb $\rho_f=\SI{1060}{kg.m^{-3}}$, $\mu=\SI{3.5e-3}{Pa.s}$, $R_0=\SI{50}{\micro\meter}$, $\gamma=\SI{0.056}{N.m^{-1}}$ i $p_{B0}=\SI{116.865}{kPa}$, el model lineal dona, per a $\kappa=\num{1.4}$,
+\[
+  \omega_0\simeq\SI{4.29e5}{rad.s^{-1}},
+  \qquad f_0=\frac{\omega_0}{2\pi}\simeq\SI{68.3}{kHz}.
+\]
+Aquest valor és només el resultat del model politròpic lineal amb els paràmetres escollits. No s'ha d'interpretar com una freqüència mesurada d'una bombolla vascular real: les pèrdues tèrmiques, la difusió, la composició del gas, la reologia sanguínia i la presència de parets poden modificar substancialment la resposta. La literatura sobre microbombolles d'ultrasons mostra, precisament, la importància de la mida, del recobriment i de la interacció amb el camp acústic \cite{qin_caskey_ferrara_2009}.
+
+% -----------------------------------------------------------------------------
+% DINÀMICA TRANSLACIONAL
+% -----------------------------------------------------------------------------
+\section{Dinàmica translacional de la bombolla}
+
+La dinàmica radial descriu el canvi de mida, mentre que la dinàmica translacional descriu el moviment del centre de la bombolla. En aquesta segona part es considera un radi fix $R$ durant l'interval estudiat. Aquesta hipòtesi permet separar els dos problemes i obtenir una equació manejable; no equival a resoldre simultàniament $R(t)$ i la trajectòria.
+
+\subsection{Sistema de referència i forces considerades}
+
+Escollim un eix $x$ paral·lel a la direcció local del flux mitjà. La velocitat de la bombolla és $\ub(t)$ i la velocitat del líquid no pertorbat a la posició de la bombolla és $\uf(t)$. Definim $g_{\parallel}$ com la projecció de l'acceleració gravitatòria sobre l'eix positiu $x$. Si el flux positiu és cap avall, $g_{\parallel}=+g$; si és cap amunt, $g_{\parallel}=-g$.
+
+Les forces del model són:
+\begin{itemize}
+  \item pes de la bombolla i empenta hidrostàtica, que es combinen en $(\rho_g-\rho_f)V_b g_{\parallel}$;
+  \item arrossegament viscós de Stokes, proporcional a la diferència $\uf-\ub$;
+  \item força associada a l'acceleració del fluid no pertorbat;
+  \item força de massa afegida, associada a l'acceleració del líquid que envolta la bombolla.
+\end{itemize}
+No s'hi inclouen explícitament la força de Basset, la sustentació, les forces interfacials de contacte ni els efectes de les parets. Aquest conjunt correspon a una aproximació de partícula petita de tipus Maxey--Riley, simplificada per a un flux localment uniforme \cite{maxey_riley_1983}.
+
+\subsection{Pes i flotabilitat}
+
+El pes de la bombolla és
+\[
+  F_G=\rho_gV_bg_{\parallel}.
+\]
+L'empenta d'Arquimedes és igual al pes del líquid desplaçat i té sentit contrari:
+\[
+  F_B=-\rho_fV_bg_{\parallel}.
+\]
+La suma és
+\begin{equation}
+  \boxed{F_G+F_B=(\rho_g-\rho_f)V_bg_{\parallel}.}
+  \label{eq:buoyancy}
+\end{equation}
+Com que normalment $\rho_g\ll\rho_f$, aquesta força és aproximadament $-\rho_fV_bg_{\parallel}$. El signe depèn de l'orientació de l'eix: la flotabilitat tendeix a desplaçar la bombolla cap amunt, no necessàriament en sentit contrari al flux en qualsevol vas.
+
+\subsection{Deducció de l'arrossegament de Stokes}
+
+La llei
+\begin{equation}
+  \boxed{F_D=6\pi\mu R(\uf-\ub)}
+  \label{eq:stokes_drag}
+\end{equation}
+no és una fórmula vàlida per a qualsevol esfera i qualsevol velocitat. S'obté en el règim de flux reptant, quan el nombre de Reynolds basat en el diàmetre i la velocitat relativa és molt menor que la unitat:
+\begin{equation}
+  \Rey=\frac{\rho_f(2R)|\uf-\ub|}{\mu}\ll1.
+  \label{eq:Reynolds}
+\end{equation}
+
+Per veure d'on surt el factor $6\pi$, considerem primer una esfera rígida de radi $R$ fixa en un flux uniforme llunyà de velocitat $U$ paral·lel a l'eix $z$. En el règim de Stokes s'ignora la inèrcia convectiva i les equacions són
+\[
+  -\nabla p+\mu\nabla^2\vect{u}=0,
+  \qquad \nabla\cdot\vect{u}=0.
+\]
+Per a un flux axisimètric sense component azimutal introduïm una funció de corrent $\psi(r,\theta)$ tal que
+\begin{equation}
+  u_r=\frac{1}{r^2\sin\theta}\frac{\partial\psi}{\partial\theta},
+  \qquad
+  u_\theta=-\frac{1}{r\sin\theta}\frac{\partial\psi}{\partial r}.
+  \label{eq:streamfunction}
+\end{equation}
+Aquesta definició satisfà automàticament la incompressibilitat. En eliminar la pressió de les equacions de Stokes s'obté una equació biharmònica per a la funció de corrent. En el cas axisimètric, quan el factor angular és $\sin^2\theta$, l'operador de Stokes sobre la funció de corrent es pot escriure com
+\[
+  E^2\psi=\left(\frac{\partial^2}{\partial r^2}
+  +\frac{\sin\theta}{r^2}\frac{\partial}{\partial\theta}
+  \left[\frac{1}{\sin\theta}\frac{\partial}{\partial\theta}\right]\right)\psi,
+  \qquad E^2(E^2\psi)=0.
+\]
+Posem $\psi=f(r)\sin^2\theta$. Com que
+\[
+  \frac{\sin\theta}{r^2}\frac{\partial}{\partial\theta}
+  \left[\frac{1}{\sin\theta}\frac{\partial}{\partial\theta}
+  (\sin^2\theta)\right]
+  =-\frac{2}{r^2}\sin^2\theta,
+\]
+resulta
+\[
+  E^2\psi=\left(f''(r)-\frac{2f(r)}{r^2}\right)\sin^2\theta.
+\]
+Per buscar solucions de potència provem $f(r)=r^n$. Aleshores
+\[
+  f''-\frac{2f}{r^2}
+  =[n(n-1)-2]r^{n-2}=(n-2)(n+1)r^{n-2}.
+\]
+Aplicar una segona vegada l'operador dona l'equació característica
+\[
+  (n-2)(n+1)(n-1)(n-4)=0,
+\]
+amb exponents $n=2,-1,1,4$. Per tant, la solució radial general d'aquest mode és una combinació de $r^2$, $r^{-1}$, $r$ i $r^4$. El terme $r^4$ produiria una velocitat que creixeria sense límit lluny de l'esfera i s'ha d'excloure perquè el flux imposat a l'infinit és uniforme. El terme $r^2$ reprodueix aquest flux uniforme, mentre que els altres dos termes descriuen la pertorbació que decau. Podem escriure, absorbint constants en $A$ i $B$,
+\[
+  \psi(r,\theta)=\frac{U}{2}
+  \left(r^2+Ar+\frac{B}{r}\right)\sin^2\theta,
+\]
+on $A$ i $B$ es determinaran amb les condicions de contorn. La condició de no penetració a $r=R$ exigeix $u_r(R,\theta)=0$, que equival a $\psi(R,\theta)=0$. La condició de no-lliscament també exigeix $u_\theta(R,\theta)=0$, és a dir $\partial\psi/\partial r=0$ en aquesta superfície. Això dona el sistema
+\[
+  R^2+AR+\frac{B}{R}=0,
+  \qquad 2R+A-\frac{B}{R^2}=0.
+\]
+De la segona equació, $A=B/R^2-2R$. Substituint a la primera:
+\[
+  R^2+\frac{B}{R^2}R-2R^2+\frac{B}{R}=0
+  \quad\Longrightarrow\quad B=\frac{R^3}{2},
+\]
+i, per tant, $A=-3R/2$. La funció de corrent queda
+\begin{equation}
+  \psi(r,\theta)=\frac{U}{2}
+  \left(r^2-\frac{3Rr}{2}+\frac{R^3}{2r}\right)\sin^2\theta.
+  \label{eq:stokes_streamfunction}
+\end{equation}
+Derivant \cref{eq:stokes_streamfunction} segons \cref{eq:streamfunction} s'obtenen les components de velocitat. Per exemple,
+\[
+  u_r=\frac{1}{r^2\sin\theta}\frac{\partial\psi}{\partial\theta},
+  \qquad
+  u_\theta=-\frac{1}{r\sin\theta}\frac{\partial\psi}{\partial r}.
+\]
+En fer les derivades i substituir $A=-3R/2$ i $B=R^3/2$ s'obtenen
+\[
+  u_r=U\cos\theta\left(1-\frac{3R}{2r}+\frac{R^3}{2r^3}\right),
+  \quad
+  u_\theta=-U\sin\theta\left(1-\frac{3R}{4r}-\frac{R^3}{4r^3}\right).
+\]
+Per obtenir la pressió, la component radial de l'equació de Stokes, un cop substituïdes aquestes velocitats, dona
+\[
+  \frac{\partial p}{\partial r}
+  =\frac{3\mu UR}{r^3}\cos\theta.
+\]
+Integrant respecte de $r$ a $\theta$ fix:
+\[
+  p(r,\theta)=-\frac{3\mu UR}{2r^2}\cos\theta+C(\theta).
+\]
+La condició $p\to p_{\infty}$ quan $r\to\infty$ imposa $C(\theta)=p_{\infty}$. La component angular de l'equació de Stokes és consistent amb aquesta mateixa expressió. En conjunt,
+\begin{align}
+  u_r&=U\cos\theta\left(1-\frac{3R}{2r}+\frac{R^3}{2r^3}\right),\\
+  u_\theta&=-U\sin\theta\left(1-\frac{3R}{4r}-\frac{R^3}{4r^3}\right),\\
+  p-p_{\infty}&=-\frac{3\mu UR}{2r^2}\cos\theta.
+  \label{eq:stokes_field}
+\end{align}
+A la superfície $r=R$ es compleix $u_r=u_\theta=0$. Les components de tensió necessàries per calcular la força són
+\[
+  \sigma_{rr}=-p+2\mu\frac{\partial u_r}{\partial r},
+  \qquad
+  \sigma_{r\theta}=\mu\left(\frac{\partial u_\theta}{\partial r}
+  -\frac{u_\theta}{r}+\frac{1}{r}\frac{\partial u_r}{\partial\theta}\right).
+\]
+A $r=R$, la derivada radial de $u_r$ i les dues velocitats s'anul·len, mentre que
+\[
+  \left.\frac{\partial u_\theta}{\partial r}\right|_{r=R}
+  =-\frac{3U}{2R}\sin\theta.
+\]
+Per tant, despreciant la pressió uniforme $p_{\infty}$ —que no produeix força neta sobre una superfície tancada—, les tensions a la superfície són
+\[
+  \sigma_{rr}'=\frac{3\mu U}{2R}\cos\theta,
+  \qquad
+  \sigma_{r\theta}=-\frac{3\mu U}{2R}\sin\theta.
+\]
+La component axial de la tracció és
+\[
+  t_z=\sigma_{rr}'\cos\theta-\sigma_{r\theta}\sin\theta
+  =\frac{3\mu U}{2R}(\cos^2\theta+\sin^2\theta)
+  =\frac{3\mu U}{2R}.
+\]
+Integrant-la sobre tota l'esfera:
+\begin{align*}
+  F_D&=\int_{S}t_z\dif A
+  =\frac{3\mu U}{2R}\int_0^{2\pi}\int_0^{\pi}
+  R^2\sin\theta\dif\theta\dif\varphi\\
+  &=\frac{3\mu U}{2R}(4\pi R^2)
+  =6\pi\mu RU.
+\end{align*}
+El sentit de la força sobre la bombolla és el de la velocitat relativa del líquid respecte de la bombolla. Això dona la forma vectorial $\vect{F}_D=6\pi\mu R(\vect{u}_f-\vect{u}_b)$ i, en una dimensió, \cref{eq:stokes_drag}. Aquest és el resultat clàssic de Stokes per a una esfera amb interfície immobilitzada en el límit de Reynolds baix \cite{batchelor_1967,clift_grace_weber_1978}.
+
+\paragraph{Influència de la mobilitat de la interfície.}
+La deducció anterior correspon al límit d'una esfera amb interfície immobilitzada i condició de no-lliscament. Una gota o bombolla fluida amb una interfície neta pot tenir circulació interna. En el règim de Stokes, la solució de Hadamard--Rybczynski per a una esfera fluida dona
+\begin{equation}
+  F_{D,HR}=2\pi\mu R U_{\mathrm{rel}}
+  \frac{2+3\lambda}{1+\lambda},
+  \qquad \lambda=\frac{\mu_g}{\mu},
+  \label{eq:HR_general}
+\end{equation}
+on $\mu_g$ és la viscositat dinàmica del gas i $\mu$ la del líquid. En el límit de gas molt poc viscós, $\lambda\to0$, resulta
+\begin{equation}
+  \boxed{F_{D,HR}=4\pi\mu R U_{\mathrm{rel}}.}
+  \label{eq:HR_drag}
+\end{equation}
+Aquesta força és $2/3$ de la de Stokes per a una esfera immobilitzada: és un 33,3\% inferior. En el límit $\lambda\to\infty$, la \cref{eq:HR_general} recupera $6\pi\mu R U_{\mathrm{rel}}$. Aquestes expressions són els dos límits clàssics per a una esfera fluida i una esfera rígida, respectivament \cite{clift_grace_weber_1978,manikantan_squires_2020}.
+
+En una bombolla real, les proteïnes, els lípids i altres espècies adsorbides poden immobilitzar parcialment la interfície. El grau d'immobilització depèn de l'adsorció, la difusió i els gradients de tensió superficial; no es pot donar per fet que qualsevol bombolla en sang coincideixi exactament amb cap dels dos límits. Per això, el càlcul principal adopta el límit immobilitzat, mentre que el cas de Hadamard--Rybczynski es manté com a comparació de sensibilitat.
+
+\subsection{Deducció de la massa afegida}
+
+Quan una esfera accelera respecte d'un líquid, no només s'accelera el gas que conté: també es posa en moviment una part del líquid del voltant. En un líquid ideal, incompressible i no confinat, aquesta contribució es pot representar mitjançant una massa afegida.
+
+\paragraph{Potencial de velocitat.}
+Suposem una esfera de radi $R$ que es trasllada a velocitat $U\vect{e}_z$ en un líquid inicialment en repòs. Considerem un moviment irrotacional exterior, de manera que
+\[
+  \vect{u}=\nabla\phi,
+  \qquad \nabla\cdot\vect{u}=0
+  \quad\Longrightarrow\quad \nabla^2\phi=0.
+\]
+Per veure d'on surt aquesta forma, separem variables i provem un terme
+$\phi_n(r,\theta)=F_n(r)P_n(\cos\theta)$. En coordenades esfèriques, l'equació de Laplace axisimètrica és
+\[
+  \frac{1}{r^2}\frac{\partial}{\partial r}
+  \left(r^2\frac{\partial\phi}{\partial r}\right)
+  +\frac{1}{r^2\sin\theta}\frac{\partial}{\partial\theta}
+  \left(\sin\theta\frac{\partial\phi}{\partial\theta}\right)=0.
+\]
+Els polinomis de Legendre compleixen
+\[
+  \frac{1}{\sin\theta}\frac{\dif}{\dif\theta}
+  \left(\sin\theta\frac{\dif P_n(\cos\theta)}{\dif\theta}\right)
+  =-n(n+1)P_n(\cos\theta).
+\]
+Substituint el producte $F_nP_n$ i separant la part angular, l'equació radial és
+\[
+  r^2F_n''+2rF_n'-n(n+1)F_n=0.
+\]
+Provant $F_n=r^s$ obtenim $s(s+1)-n(n+1)=0$, és a dir,
+$s=n$ o $s=-(n+1)$. La solució exterior que no creix a l'infinit és, doncs, proporcional a $r^{-(n+1)}$. Sumant els modes possibles:
+\[
+  \phi(r,\theta)=\sum_{n=0}^{\infty}\frac{B_n}{r^{n+1}}P_n(\cos\theta),
+\]
+on $P_n$ són els polinomis de Legendre i $B_n$ són coeficients constants. La condició cinemàtica a la superfície és que la component normal de la velocitat del líquid coincideixi amb la component normal de la velocitat de l'esfera:
+\begin{equation}
+  \left.\frac{\partial\phi}{\partial r}\right|_{r=R}=U\cos\theta.
+  \label{eq:added_mass_bc}
+\end{equation}
+El costat dret només conté $\cos\theta=P_1(\cos\theta)$; per ortogonalitat dels polinomis de Legendre, només contribueix el terme $n=1$. Per tant,
+\[
+  \phi(r,\theta)=\frac{B_1}{r^2}\cos\theta.
+\]
+Derivant respecte de $r$ i aplicant \cref{eq:added_mass_bc}:
+\[
+  -\frac{2B_1}{R^3}\cos\theta=U\cos\theta
+  \quad\Longrightarrow\quad B_1=-\frac{UR^3}{2}.
+\]
+Així, el potencial és
+\begin{equation}
+  \boxed{\phi(r,\theta)=-\frac{UR^3}{2r^2}\cos\theta.}
+  \label{eq:added_potential}
+\end{equation}
+Aquesta és la solució de dipol per al moviment potencial exterior d’una esfera en translació, vàlida en el líquid ideal, incompressible i no confinat adoptat en aquesta deducció \cite{batchelor_1967,brennen_1995}.
+
+El camp instantani corresponent a aquestes expressions es representa a la \cref{fig:streamlines}. La figura s'ha generat directament a partir de les components de velocitat anteriors, sense introduir parets ni angles addicionals.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.90\textwidth]{camp_potencial.png}
+  \caption{Línies de corrent i camp de velocitats del potencial de l'esfera en translació, representats en el pla meridià i en coordenades normalitzades per $R$. L'esfera es mou en la direcció $+z$ amb velocitat instantània $U$. Les fletxes del camp vectorial s'han normalitzat i indiquen únicament la direcció local de la velocitat; la seva longitud no representa el mòdul. És un camp potencial idealitzat en un líquid no confinat, no una geometria vascular. Elaboració pròpia a partir de \cref{eq:added_potential}.}
+  \label{fig:streamlines}
+\end{figure}
+
+\paragraph{Energia cinètica del líquid induït.}
+Les components esfèriques de la velocitat derivades de \cref{eq:added_potential} són
+\begin{align}
+  u_r&=\frac{\partial\phi}{\partial r}
+  =\frac{UR^3}{r^3}\cos\theta,\\
+  u_\theta&=\frac{1}{r}\frac{\partial\phi}{\partial\theta}
+  =\frac{UR^3}{2r^3}\sin\theta.
+\end{align}
+Per tant,
+\[
+  |\vect{u}|^2=u_r^2+u_\theta^2
+  =\frac{U^2R^6}{r^6}\left(\cos^2\theta+\frac14\sin^2\theta\right).
+\]
+L'energia cinètica del líquid exterior és
+\begin{equation}
+  E_c=\frac12\rho_f\int_R^{\infty}\int_0^{\pi}\int_0^{2\pi}
+  |\vect{u}|^2 r^2\sin\theta\dif\varphi\dif\theta\dif r.
+  \label{eq:kinetic_energy_added}
+\end{equation}
+Substituint-hi el camp de velocitats i separant les integrals:
+\begin{align*}
+  E_c={}&\frac12\rho_fU^2R^6
+  \left[\int_R^{\infty}r^{-4}\dif r\right]
+  \left[\int_0^{2\pi}\dif\varphi\right]\\
+  &\times\left[\int_0^{\pi}
+  \left(\cos^2\theta+\frac14\sin^2\theta\right)
+  \sin\theta\dif\theta\right].
+\end{align*}
+Calculem els tres factors:
+\[
+  \int_R^{\infty}r^{-4}\dif r=\frac{1}{3R^3},
+  \qquad \int_0^{2\pi}\dif\varphi=2\pi,
+\]
+\[
+  \int_0^{\pi}\cos^2\theta\sin\theta\dif\theta=\frac23,
+  \qquad
+  \int_0^{\pi}\sin^3\theta\dif\theta=\frac43.
+\]
+La integral angular és, doncs,
+\[
+  \frac23+\frac14\frac43=\frac23+\frac13=1.
+\]
+Substituint tots els factors a \cref{eq:kinetic_energy_added}:
+\begin{align}
+  E_c&=\frac12\rho_fU^2R^6
+  \left(\frac{1}{3R^3}\right)(2\pi)(1)\\
+  &=\frac{\pi}{3}\rho_fR^3U^2.
+\end{align}
+Com que $V_b=4\pi R^3/3$, podem reescriure-ho com
+\begin{equation}
+  E_c=\frac14\rho_fV_bU^2.
+  \label{eq:added_energy_final}
+\end{equation}
+Per definició, la massa afegida $m_a$ és la massa fictícia que faria que l'energia cinètica es pogués escriure com $E_c=\tfrac12m_aU^2$. Igualant amb \cref{eq:added_energy_final}:
+\[
+  \frac12m_aU^2=\frac14\rho_fV_bU^2.
+\]
+Per $U\neq0$, dividim per $U^2$ i obtenim
+\begin{equation}
+  \boxed{m_a=\frac12\rho_fV_b.}
+  \label{eq:added_mass}
+\end{equation}
+Aquesta és la massa afegida d'una esfera en un líquid ideal, incompressible i no confinat, resultat clàssic de la teoria potencial \cite{batchelor_1967,brennen_1995}. La presència de parets, la deformació o una geometria no esfèrica poden modificar el coeficient.
+
+\subsection{Força del fluid no pertorbat i força de massa afegida}
+
+Per formular el balanç de la bombolla no n'hi ha prou amb sumar pes, empenta, drag i massa afegida. Quan el líquid de fons s'accelera, exerceix també una força sobre el volum de líquid que la bombolla desplaça. En el model de partícula petita, aquesta contribució s'anomena força de gradient de pressió o força del fluid no pertorbat.
+
+En absència de gradients viscosos importants del flux de fons, l'equació de moviment del líquid lluny de la bombolla dona
+\[
+  \rho_f\frac{D\vect{u}_f}{Dt}=-\nabla p_{\infty}+\rho_f\vect{g}.
+\]
+Per no comptar dues vegades la flotabilitat, separem la pressió de fons en una part hidrostàtica $p_h$ i una part dinàmica $p_d$. En repòs, $\nabla p_h=\rho_f\vect{g}$; per tant, la força hidrostàtica de pressió sobre el volum desplaçat és
+$-V_b\nabla p_h=-\rho_fV_b\vect{g}$. Sumada al pes del gas $\rho_gV_b\vect{g}$, dona exactament la combinació pes menys empenta
+$(\rho_g-\rho_f)V_b\vect{g}$ que ja hem escrit a \cref{eq:buoyancy}. La part dinàmica de l'equació del líquid és
+\[
+  \rho_f\frac{D\vect{u}_f}{Dt}=-\nabla p_d,
+\]
+si negligim la contribució viscosa del flux de fons. La força dinàmica de pressió sobre el volum desplaçat és, doncs,
+\[
+  -V_b\nabla p_d=\rho_fV_b\frac{D\vect{u}_f}{Dt}.
+\]
+Aquesta és la força addicional que cal incloure, a més del pes i l'empenta ja combinats:
+\begin{equation}
+  \vect{F}_{PG}=\rho_fV_b\frac{D\vect{u}_f}{Dt}.
+  \label{eq:pressure_gradient_force}
+\end{equation}
+La derivada material és
+\begin{equation}
+  \frac{D\vect{u}_f}{Dt}
+  =\frac{\partial\vect{u}_f}{\partial t}
+  +(\vect{u}_f\cdot\nabla)\vect{u}_f.
+  \label{eq:material_derivative}
+\end{equation}
+
+En l'aproximació de massa afegida, la força associada al moviment relatiu accelerat és
+\begin{equation}
+  \vect{F}_{MA}=m_a\left(\frac{D\vect{u}_f}{Dt}-\frac{\dif\vect{u}_b}{\dif t}\right).
+  \label{eq:added_force}
+\end{equation}
+El primer terme representa l'acceleració del líquid de fons i el segon la resposta inercial associada a l'acceleració de la bombolla. La forma de \cref{eq:pressure_gradient_force,eq:added_force} és la que apareix en l'equació de moviment de Maxey--Riley quan se n'ometen la història viscosa i les correccions espacials \cite{maxey_riley_1983}.
+
+\subsection{Balanç complet de forces i equació translacional}
+
+La segona llei de Newton per a la massa real de gas és
+\[
+  m_b\frac{\dif\vect{u}_b}{\dif t}
+  =\vect{F}_G+\vect{F}_B+\vect{F}_D+\vect{F}_{PG}+\vect{F}_{MA}.
+\]
+Substituïm les expressions obtingudes:
+\begin{align*}
+  m_b\frac{\dif\vect{u}_b}{\dif t}
+  ={}&(\rho_g-\rho_f)V_b\vect{g}
+  +6\pi\mu R(\vect{u}_f-\vect{u}_b)\\
+  &+\rho_fV_b\frac{D\vect{u}_f}{Dt}
+  +m_a\left(\frac{D\vect{u}_f}{Dt}-\frac{\dif\vect{u}_b}{\dif t}\right).
+\end{align*}
+Agrupem a l'esquerra els termes que multipliquen l'acceleració de la bombolla i a la dreta els que depenen del fluid:
+\begin{align}
+  (m_b+m_a)\frac{\dif\vect{u}_b}{\dif t}
+  ={}&(\rho_g-\rho_f)V_b\vect{g}
+  +6\pi\mu R(\vect{u}_f-\vect{u}_b)\\
+  &+(\rho_fV_b+m_a)\frac{D\vect{u}_f}{Dt}.
+  \label{eq:MR_balance}
+\end{align}
+Definint $m_f=\rho_fV_b$ i utilitzant $m_a=\tfrac12m_f$, el coeficient de l'acceleració del fluid és
+\[
+  m_f+m_a=m_f+\frac12m_f=\frac32m_f.
+\]
+Així,
+\begin{equation}
+  \boxed{
+  (m_b+m_a)\frac{\dif\vect{u}_b}{\dif t}
+  =(\rho_g-\rho_f)V_b\vect{g}
+  +6\pi\mu R(\vect{u}_f-\vect{u}_b)
+  +\frac32\rho_fV_b\frac{D\vect{u}_f}{Dt}.}
+  \label{eq:MR_sphere}
+\end{equation}
+La força associada a l'acceleració del fluid no pertorbat és necessària quan el flux varia amb el temps. Sense aquest terme, el coeficient que multiplica l'acceleració del fluid i, per tant, la resposta periòdica obtinguda serien diferents.
+
+\subsection{Reducció a una dimensió}
+
+Projectem \cref{eq:MR_sphere} sobre l'eix $x$. Definim
+\[
+  M=m_b+m_a,\qquad C_D=6\pi\mu R,
+  \qquad K=\frac{C_D}{M}.
+\]
+En aquesta memòria $C_D$ designa el coeficient dimensional de proporcionalitat de la força de Stokes, $6\pi\mu R$, i no el coeficient d'arrossegament adimensional que també s'anomena habitualment $C_D$. Per això té unitats de $\si{kg.s^{-1}}$. La constant $K=C_D/M$ té unitats de $\si{s^{-1}}$. La projecció de l'equació és
+\[
+  M\dot u_b=(\rho_g-\rho_f)V_bg_{\parallel}
+  +C_D(u_f-u_b)+\frac32\rho_fV_b a_f,
+\]
+on $a_f=D u_f/Dt$ és l'acceleració material local del fluid. Dividint per $M$ i aïllant $\dot u_b$:
+\begin{equation}
+  \boxed{
+  \dot u_b+Ku_b
+  =Ku_f+\alpha a_f+G,}
+  \label{eq:ODE_general}
+\end{equation}
+on
+\begin{equation}
+  \alpha=\frac{3\rho_fV_b}{2(m_b+m_a)},
+  \qquad
+  G=\frac{(\rho_g-\rho_f)V_bg_{\parallel}}{m_b+m_a}.
+  \label{eq:alpha_G}
+\end{equation}
+Com que $m_a=\tfrac12\rho_fV_b$ i $m_b=\rho_gV_b$, podem simplificar el coeficient $\alpha$ sense fer encara cap aproximació:
+\begin{align}
+  \alpha
+  &=\frac{\tfrac32\rho_fV_b}
+          {\rho_gV_b+\tfrac12\rho_fV_b}
+   =\frac{3\rho_f}{2\rho_g+\rho_f}.
+  \label{eq:alpha_exact}
+\end{align}
+Amb $\rho_f=\SI{1060}{kg.m^{-3}}$ i $\rho_g=\SI{1.2}{kg.m^{-3}}$, aquest coeficient val
+\[
+  \alpha=\frac{3(1060)}{2(\num{1.2})+1060}\simeq\num{2.9932}.
+\]
+Per a un gas molt menys dens que el líquid, $\rho_g/\rho_f\ll1$, el límit és
+\[
+  \alpha\longrightarrow\frac{3\rho_f}{\rho_f}=3,
+  \qquad
+  G=\frac{\rho_g-\rho_f}{\rho_g+\tfrac12\rho_f}g_{\parallel}
+  \simeq-2g_{\parallel},
+  \qquad M\simeq\frac12\rho_fV_b.
+\]
+Per tant, l'equació reduïda que utilitzarem quan la massa del gas sigui negligible és
+\begin{equation}
+  \boxed{\dot u_b+Ku_b
+  =Ku_f+3a_f-2g_{\parallel},}
+  \label{eq:ODE_approx}
+\end{equation}
+amb
+\begin{equation}
+  \boxed{K=\frac{6\pi\mu R}{m_b+m_a}
+  \simeq\frac{12\pi\mu R}{\rho_fV_b}.}
+  \label{eq:K}
+\end{equation}
+La constant $1/K$ és el temps característic amb què decau el transitori exponencial del model lineal.
+
+\subsection{Resolució per a un flux constant}
+
+Si $u_f=u_m$ és constant, també $a_f=0$. L'equació general \cref{eq:ODE_general} es redueix a
+\begin{equation}
+  \dot u_b+Ku_b=Ku_m+G.
+  \label{eq:ODE_constant}
+\end{equation}
+Busquem primer una solució particular constant $u_T$. Si $\dot u_T=0$, substituint a \cref{eq:ODE_constant}:
+\[
+  Ku_T=Ku_m+G.
+\]
+Dividint per $K$:
+\begin{equation}
+  \boxed{u_T=u_m+\frac{G}{K}.}
+  \label{eq:terminal_velocity}
+\end{equation}
+En el límit de gas molt poc dens, $G\simeq-2g_{\parallel}$ i es recupera l'expressió aproximada $u_T\simeq u_m-2g_{\parallel}/K$.
+Per obtenir la solució general, restem aquesta solució particular de $u_b$. Definim $w=u_b-u_T$. Com que $u_T$ és constant, $\dot w=\dot u_b$. Substituint a \cref{eq:ODE_constant} i utilitzant la definició de $u_T$:
+\[
+  \dot w+Kw=0.
+\]
+Separant variables i integrant:
+\[
+  \frac{\dif w}{w}=-K\dif t
+  \quad\Longrightarrow\quad
+  \ln|w|=-Kt+C.
+\]
+Per tant, $w=C_1e^{-Kt}$. Aplicant $u_b(0)=u_{b0}$:
+\[
+  u_{b0}-u_T=C_1.
+\]
+La solució completa és
+\begin{equation}
+  \boxed{u_b(t)=u_T+(u_{b0}-u_T)e^{-Kt}.}
+  \label{eq:solution_constant}
+\end{equation}
+Aquesta expressió mostra explícitament que la velocitat tendeix a $u_T$ i que el temps de relaxació és $\tau=1/K$.
+
+\subsection{Resolució per a un flux sinusoidal}
+
+Considerem ara una velocitat local de fons
+\begin{equation}
+  u_f(t)=u_m+U_a\sin(\omega t),
+  \label{eq:flow_sinusoidal}
+\end{equation}
+on $U_a$ és una amplitud de velocitat, amb unitats de $\si{m.s^{-1}}$. Si el flux és espacialment uniforme en la regió considerada, la derivada material es redueix a la derivada temporal:
+\[
+  a_f=\frac{\dif u_f}{\dif t}=U_a\omega\cos(\omega t).
+\]
+Substituint a \cref{eq:ODE_approx}:
+\begin{equation}
+  \dot u_b+Ku_b
+  =Ku_m-2g_{\parallel}
+  +KU_a\sin(\omega t)
+  +3U_a\omega\cos(\omega t).
+  \label{eq:ODE_sinusoidal}
+\end{equation}
+
+\paragraph{Solució particular estacionària.}
+La part constant és $u_T$ de \cref{eq:terminal_velocity}. Per a la part periòdica proposem, sense assumir-ne encara els coeficients,
+\begin{equation}
+  u_{bp}(t)=a\sin(\omega t)+b\cos(\omega t).
+  \label{eq:ansatz_harmonic}
+\end{equation}
+La derivada és
+\[
+  \dot u_{bp}=a\omega\cos(\omega t)-b\omega\sin(\omega t).
+\]
+Substituïm $u_{bp}$ i la seva derivada a la part harmònica de \cref{eq:ODE_sinusoidal}:
+\begin{align*}
+  &(a\omega\cos\omega t-b\omega\sin\omega t)
+  +K(a\sin\omega t+b\cos\omega t)\\
+  &\qquad=KU_a\sin\omega t+3U_a\omega\cos\omega t.
+\end{align*}
+Agrupant els coeficients de sinus i cosinus:
+\[
+  (Ka-\omega b)\sin\omega t
+  +(\omega a+Kb)\cos\omega t
+  =KU_a\sin\omega t+3U_a\omega\cos\omega t.
+\]
+Com que sinus i cosinus són funcions linealment independents, els seus coeficients han de coincidir:
+\begin{equation}
+  \begin{cases}
+    Ka-\omega b=KU_a,\\
+    \omega a+Kb=3U_a\omega.
+  \end{cases}
+  \label{eq:system_ab}
+\end{equation}
+Multipliquem la primera equació per $K$ i la segona per $\omega$, i sumem:
+\[
+  (K^2+\omega^2)a=K^2U_a+3U_a\omega^2.
+\]
+Així,
+\begin{equation}
+  \boxed{a=U_a\frac{K^2+3\omega^2}{K^2+\omega^2}.}
+  \label{eq:coefficient_a}
+\end{equation}
+Per trobar $b$, multipliquem la primera equació de \cref{eq:system_ab} per $-\omega$ i la segona per $K$, i sumem:
+\[
+  (K^2+\omega^2)b
+  =-K\omega U_a+3K\omega U_a
+  =2K\omega U_a.
+\]
+Per tant,
+\begin{equation}
+  \boxed{b=2U_a\frac{K\omega}{K^2+\omega^2}.}
+  \label{eq:coefficient_b}
+\end{equation}
+
+\paragraph{Condició inicial i solució completa.}
+La solució homogènia de l'EDO és $C e^{-Kt}$. La solució general és la suma de la part constant, la part harmònica i la homogènia:
+\[
+  u_b(t)=u_T+a\sin(\omega t)+b\cos(\omega t)+Ce^{-Kt}.
+\]
+A $t=0$, $\sin 0=0$ i $\cos0=1$, de manera que
+\[
+  u_{b0}=u_T+b+C
+  \quad\Longrightarrow\quad C=u_{b0}-u_T-b.
+\]
+La solució final és
+\begin{equation}
+  \boxed{
+  u_b(t)=u_T+a\sin(\omega t)+b\cos(\omega t)
+  +(u_{b0}-u_T-b)e^{-Kt},}
+  \label{eq:solution_sinusoidal}
+\end{equation}
+on $a$ i $b$ són els coeficients de \cref{eq:coefficient_a,eq:coefficient_b}. Aquesta expressió és la solució exacta de l'EDO simplificada \cref{eq:ODE_approx} per a un flux sinusoidal i $K$ constant.
+
+Els dos límits de freqüència ajuden a interpretar els coeficients. Si $K\gg\omega$, el denominador està dominat per $K^2$ i obtenim
+\[
+  a\simeq U_a,\qquad
+  b\simeq 2U_a\frac{\omega}{K}\ll U_a.
+\]
+La bombolla segueix llavors el flux amb una diferència de fase petita. En canvi, si $\omega\gg K$,
+\[
+  a\longrightarrow 3U_a,\qquad b\longrightarrow0.
+\]
+Així, dins de l'EDO reduïda i sense memòria viscosa, l'amplitud de la component harmònica de $u_b$ tendeix a $3U_a$. Aquest és un límit matemàtic del model truncat: no s'ha d'interpretar com una predicció física general a freqüències altes, perquè en aquest règim la força de Basset i altres efectes no estacionaris poden deixar de ser negligibles.
+
+\subsection{Trajectòria a partir de la velocitat}
+
+Si $x_b(t)$ és la posició del centre de la bombolla i $\dot x_b=u_b$, integrar la solució \cref{eq:solution_sinusoidal} entre $0$ i $t$ dona
+\begin{align}
+  x_b(t)=x_{b0}
+  &+u_Tt
+  +\frac{a}{\omega}[1-\cos(\omega t)]
+  +\frac{b}{\omega}\sin(\omega t)\\
+  &+\frac{u_{b0}-u_T-b}{K}(1-e^{-Kt}).
+  \label{eq:trajectory}
+\end{align}
+Aquesta expressió és vàlida en el model unidimensional i local. No descriu desviacions laterals, bifurcacions, contacte amb l'endoteli ni canvis de trajectòria per geometria vascular.
+
+% -----------------------------------------------------------------------------
+% EXEMPLE NUMÈRIC
+% -----------------------------------------------------------------------------
+\section{Exemple numèric i comprovació d'ordres de magnitud}
+
+L'exemple següent considera una bombolla de radi \SI{50}{\micro\meter}. No es presenta com una bombolla que circula lliurement per una arteriola. El seu diàmetre és \SI{100}{\micro\meter}; per tant, una bombolla d'aquesta mida no pot travessar sense deformació molts vasos de la microcirculació. El càlcul translacional s'interpreta només com una referència idealitzada per a un líquid no confinat, en un conducte prou ample respecte de la bombolla.
+
+\subsection{Paràmetres adoptats}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{6.2cm} c p{4.0cm}}
+\toprule
+\textbf{Magnitud} & \textbf{Símbol} & \textbf{Valor adoptat}\\
+\midrule
+Densitat efectiva del líquid & $\rho_f$ & \SI{1060}{kg.m^{-3}}\\
+Viscositat dinàmica efectiva & $\mu$ & \SI{3.5e-3}{Pa.s}\\
+Densitat del gas (aire, ordre de magnitud) & $\rho_g$ & \SI{1.2}{kg.m^{-3}}\\
+Radi de la bombolla & $R$ & \SI{50}{\micro\meter}\\
+Tensió superficial efectiva & $\gamma$ & \SI{0.056}{N.m^{-1}}\\
+Velocitat mitjana local imposada & $u_m$ & \SI{0.5}{m.s^{-1}}\\
+Acceleració gravitatòria projectada & $g_{\parallel}$ & \SI{9.81}{m.s^{-2}}\\
+\bottomrule
+\end{tabular}
+\caption{Paràmetres il·lustratius del model. No constitueixen un conjunt universal de propietats fisiològiques.}
+\label{tab:parameters}
+\end{table}
+
+Els valors adoptats es recullen a la \cref{tab:parameters}. La densitat i la viscositat s'utilitzen com a valors efectius representatius escollits per construir un exemple d'ordre de magnitud; no constitueixen un conjunt de propietats mesurades d'una bombolla intravascular concreta. En particular, la viscositat aparent de la sang depèn del diàmetre del vas i de la microestructura cel·lular; el valor constant de la taula és una simplificació \cite{secomb_pries_2013}. La velocitat mitjana $u_m=\SI{0.5}{m.s^{-1}}$ és una dada imposada per a l'exemple matemàtic, no una afirmació que aquesta sigui la velocitat típica d'una arteriola.
+
+\subsection{Volum i massa afegida}
+
+El volum esfèric s'obté de
+\[
+  V_b=\frac43\pi R^3.
+\]
+Substituint $R=\num{5.0}\times10^{-5}\,\si{m}$:
+\begin{align}
+  V_b&=\frac43\pi(\num{5.0}\times10^{-5})^3\\
+  &=\SI{5.236e-13}{m^3}.
+\end{align}
+La massa de líquid desplaçada és
+\[
+  m_f=\rho_fV_b
+  =1060\times\num{5.236}\times10^{-13}
+  =\SI{5.550e-10}{kg}.
+\]
+La massa de gas és
+\[
+  m_b=\rho_gV_b
+  =\num{1.2}\times\num{5.236}\times10^{-13}
+  =\SI{6.28e-13}{kg},
+\]
+que és molt menor que la massa afegida. Aquesta última val
+\[
+  m_a=\frac12m_f=\SI{2.775e-10}{kg}.
+\]
+Per tant, la massa efectiva de la partícula és
+\[
+  M=m_b+m_a\simeq\SI{2.781e-10}{kg}.
+\]
+
+\subsection{Constant de relaxació i velocitat terminal}
+La massa real del gas és aproximadament un $0,23\%$ de la massa afegida. Per al càlcul numèric conservem primer aquesta massa en la massa efectiva $M=m_b+m_a$, i només després comparem amb l'aproximació $M\simeq m_a$. Amb les dades de la taula,
+\[
+  M=m_b+m_a=\SI{2.781e-10}{kg}.
+\]
+El coeficient dimensional d'arrossegament lineal és
+\[
+  C_D=6\pi\mu R.
+\]
+Per tant, el coeficient de relaxació és
+\[
+  K=\frac{C_D}{M}=\frac{6\pi\mu R}{m_b+m_a}.
+\]
+Substituint els valors numèrics:
+\begin{align}
+  K&=\frac{6\pi(\num{3.5e-3})(\num{5.0e-5})}
+  {\num{2.781e-10}}\\
+  &\simeq\SI{1.186e4}{s^{-1}}.
+\end{align}
+El temps característic de relaxació és, per definició, la inversa de $K$:
+\begin{equation}
+  \boxed{\tau=\frac{1}{K}\simeq\SI{8.43e-5}{s}.}
+\end{equation}
+
+Per estudiar el transitori escollim que, a l'instant inicial, la bombolla es mogui amb la mateixa velocitat que el líquid:
+\begin{equation}
+  u_{b0}=u_m=\SI{0.5}{m.s^{-1}}.
+  \label{eq:initial_velocity}
+\end{equation}
+Aquesta condició inicial és simple i no força artificialment un Reynolds petit: la velocitat relativa comença essent zero i creix gradualment cap al valor terminal. Amb la massa de gas inclosa, el terme gravitatori efectiu exacte és
+\[
+  G=\frac{(\rho_g-\rho_f)V_bg_{\parallel}}{m_b+m_a}
+  \simeq-\SI{19.55}{m.s^{-2}}
+  \quad (g_{\parallel}=+g).
+\]
+La solució estacionària del flux constant és $u_T=u_m+G/K$, d'on
+\begin{align}
+  u_T&=u_m+\frac{G}{K}\\
+  &\simeq\SI{0.49835}{m.s^{-1}}.
+  \label{eq:numerical_terminal_velocity}
+\end{align}
+La diferència relativa terminal és, per tant,
+\[
+  u_m-u_T\simeq\SI{1.65e-3}{m.s^{-1}}.
+\]
+La resposta temporal es mostra a la \cref{fig:velocity_transient}. Com que $u_{b0}=u_m$, la bombolla parteix de la mateixa velocitat que el líquid i es relaxa cap a $u_T$ segons \cref{eq:solution_constant}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.80\textwidth]{grafica_transitori.png}
+  \caption{Resposta transitòria del model translacional per a flux constant. La condició inicial és $u_{b0}=u_m=\SI{0.5}{m.s^{-1}}$ i la velocitat terminal del model és $u_T\simeq\SI{0.49835}{m.s^{-1}}$. La corba representa $u_b(t)=u_T+(u_{b0}-u_T)\exp(-Kt)$. És la solució de l'EDO reduïda sense força de Basset; no és una mesura experimental ni una predicció validada per a un vas concret.}
+  \label{fig:velocity_transient}
+\end{figure}
+
+\subsection{Comprovació del règim de Stokes}
+
+La llei de Stokes exigeix que el nombre de Reynolds relatiu sigui petit durant tot l'interval en què s'aplica. Amb la condició inicial \cref{eq:initial_velocity}, la diferència entre el líquid i la bombolla comença a zero. De \cref{eq:solution_constant}, utilitzant $u_{b0}=u_m$, resulta
+\[
+  u_m-u_b(t)=(u_m-u_T)(1-e^{-Kt}).
+\]
+Com que $1-e^{-Kt}$ creix monòtonament de zero a la unitat, el valor màxim de la velocitat relativa s'assoleix asimptòticament quan $t\to\infty$:
+\[
+  U_{\mathrm{rel,max}}=u_m-u_T\simeq\SI{1.65e-3}{m.s^{-1}}.
+\]
+El nombre de Reynolds màxim és
+\begin{align}
+  \Rey_{\max}
+  &=\frac{\rho_f(2R)U_{\mathrm{rel,max}}}{\mu}\\
+  &=\frac{1060(\num{1.0e-4})(\num{1.65e-3})}
+  {\num{3.5e-3}}\\
+  &\simeq\num{0.050}.
+\end{align}
+Així, dins del model, el nombre de Reynolds evoluciona de $0$ fins a aproximadament $0,050$. La hipòtesi de baix Reynolds és coherent amb aquest exemple, encara que no garanteix la validesa de les altres hipòtesis, com ara la distància a les parets o la immobilització de la interfície.
+
+\subsection{Comparació amb el límit d'interfície mòbil}
+
+Per quantificar la sensibilitat a la condició interfacial, repetim el càlcul utilitzant la força de Hadamard--Rybczynski de \cref{eq:HR_drag}. La massa efectiva i el terme gravitatori no canvien en aquesta comparació, però el coeficient d'arrossegament passa de $6\pi\mu R$ a $4\pi\mu R$. En conseqüència,
+\[
+  K_{HR}=\frac{2}{3}K\simeq\SI{7.91e3}{s^{-1}},
+  \qquad
+  \tau_{HR}=\frac{1}{K_{HR}}\simeq\SI{1.26e-4}{s}.
+\]
+La velocitat terminal en aquest límit és
+\[
+  u_{T,HR}=u_m+\frac{G}{K_{HR}}
+  \simeq\SI{0.49753}{m.s^{-1}},
+\]
+i el Reynolds relatiu terminal és aproximadament $\Rey_{T,HR}\simeq0,075$. Per tant, la mobilitat ideal de la interfície reduiria el drag un 33,3\%, augmentaria el temps de relaxació aproximadament un 50\% i augmentaria la velocitat relativa terminal. La comparació no determina quin límit descriu una bombolla sanguínia concreta; mostra que la condició interfacial és un paràmetre físic rellevant que caldria caracteritzar.
+
+\subsection{Diferència entre el resultat del model i la interpretació fisiològica}
+
+El càlcul mostra que, sota les hipòtesis adoptades, la velocitat terminal difereix de la velocitat mitjana imposada en aproximadament
+\[
+  \frac{u_m-u_T}{u_m}\times100\%\simeq\num{0.33}\%.
+\]
+Això no demostra que qualsevol bombolla sanguínia es mogui sempre més lentament que la sang. La correcció canvia de signe si s'inverteix l'orientació del flux respecte de la gravetat, i també canvia si es modifica la llei d'arrossegament, la mida de la bombolla o la geometria del vas.
+
+A més, una bombolla de diàmetre \SI{100}{\micro\meter} és molt més gran que el diàmetre de molts capil·lars i d'una part de la microcirculació. En aquests casos la hipòtesi d'una esfera lliure en un medi infinit deixa de ser adequada: poden aparèixer deformació, oclusió parcial, contacte amb la paret, canvis de forma i interaccions amb els eritròcits. Per tant, aquest exemple no s'ha d'utilitzar per inferir una trajectòria real en el cervell ni un temps de residència clínic.
+
+% -----------------------------------------------------------------------------
+% DISCUSSIÓ I LIMITACIONS
+% -----------------------------------------------------------------------------
+\section{Discussió i limitacions del model}
+
+\subsection{Què descriu correctament el model radial}
+
+La deducció radial mostra com la inèrcia del líquid exterior, la diferència de pressió, la tensió superficial i la dissipació viscosa contribueixen a l'evolució de $R(t)$. La llei politròpica tanca el sistema i permet estudiar l'estabilitat local al voltant d'un radi d'equilibri. La linealització proporciona una freqüència natural i un amortiment dins de les hipòtesis adoptades.
+
+Tanmateix, el model no incorpora intercanvi de gas amb el líquid, ni efectes tèrmics detallats, ni una interfície amb recobriment elàstic. En microbombolles mèdiques, les closques estabilitzadores poden canviar de manera important la dinàmica i no s'han de confondre amb una bombolla d'aire sense recobriment \cite{qin_caskey_ferrara_2009}.
+
+\subsection{Què descriu correctament el model translacional}
+
+L'equació translacional posa de manifest que l'acceleració de la bombolla depèn de la seva inèrcia efectiva, del drag i de l'acceleració del líquid de fons. La massa afegida $m_a=\tfrac12\rho_fV_b$ és el resultat per a una esfera en un líquid ideal infinit, mentre que la força de Stokes és el límit de règim viscós de Reynolds baix amb interfície immobilitzada. La combinació és una aproximació de partícula petita i no una solució exacta de Navier--Stokes per a una bombolla real.
+
+La presència de surfactants pot immobilitzar parcialment una interfície, però el grau d'immobilització depèn de processos dinàmics. Una bombolla neta, una bombolla amb interfície parcialment contaminada i una esfera rígida no tenen necessàriament el mateix arrossegament \cite{manikantan_squires_2020}. Per això el coeficient $6\pi\mu R$ és una hipòtesi de model que s'ha de validar abans d'aplicar-la a un cas concret.
+
+\subsection{Limitacions fisiològiques}
+
+Les limitacions principals són:
+\begin{enumerate}[label=\arabic*)]
+  \item \textbf{Reologia de la sang.} La sang és una suspensió de cèl·lules deformables; la viscositat aparent depèn del diàmetre vascular i de les condicions de flux. Un valor constant de $\mu$ és només una aproximació \cite{secomb_pries_2013}.
+  \item \textbf{Confinament vascular.} Les parets alteren el camp de velocitats, l'arrossegament i la massa afegida. La correcció pot ser important quan el diàmetre de la bombolla no és molt menor que el del vas.
+  \item \textbf{Forma de la bombolla.} Les bombolles intravasculars poden deformar-se i adoptar geometries no esfèriques; la geometria es pot veure alterada pel confinament i pel contacte amb la paret \cite{muth_shank_2000,eckmann_comment_2000}.
+  \item \textbf{Interfície i composició.} Les proteïnes, els lípids i altres espècies adsorbides poden modificar la tensió superficial i la mobilitat interfacial. No s'ha modelat la seva cinètica \cite{manikantan_squires_2020}.
+  \item \textbf{Forces i efectes no inclosos.} S'han omès la força de Basset, la sustentació, els efectes de gradients de velocitat, la fragmentació, la dissolució i les interaccions amb eritròcits.
+  \item \textbf{Acoblament incomplet.} En la part translacional s'ha mantingut $R$ constant. En un model plenament acoblat, $V_b(t)$, $m_a(t)$ i $K(t)$ variarien amb el radi; les equacions de radi i de trajectòria s'haurien de resoldre conjuntament.
+\end{enumerate}
+
+\subsection{Memòria viscosa i força de Basset}
+
+La força de Basset representa la dependència de la força hidrodinàmica respecte de l'historial de velocitat relativa. Per a una esfera rígida en el règim de Stokes no estacionari, una forma habitual del terme de memòria és
+\begin{equation}
+  F_B(t)=\frac{6\pi\mu R^2}{\sqrt{\pi\nu}}
+  \int_0^t\frac{\dif U_{\mathrm{rel}}/\dif s}{\sqrt{t-s}}\,\dif s,
+  \qquad \nu=\frac{\mu}{\rho_f},
+  \label{eq:basset_force}
+\end{equation}
+on $U_{\mathrm{rel}}$ és la velocitat relativa i $\nu$ la viscositat cinemàtica. Aquesta és la forma clàssica del terme de memòria per a una esfera rígida en el règim de Stokes no estacionari \cite{maxey_riley_1983}. El nucli $(t-s)^{-1/2}$ mostra que la força depèn no sols del valor instantani del lliscament, sinó també de com aquest ha evolucionat anteriorment. Aquesta contribució s'ha omès en l'EDO translacional per mantenir una resolució analítica elemental; per tant, la solució exponencial obtinguda és exacta per al model reduït, però no necessàriament per a la dinàmica hidrodinàmica completa.
+
+Per valorar si l'omissió és raonable, comparem el temps de difusió viscosa a escala del radi,
+\[
+  t_\nu=\frac{R^2}{\nu},
+\]
+amb el temps de relaxació translacional $\tau=1/K$. Amb els paràmetres de l'exemple,
+\begin{align}
+  \nu&=\frac{\mu}{\rho_f}
+  =\frac{\num{3.5e-3}}{1060}
+  \simeq\SI{3.30e-6}{m^2.s^{-1}},\\
+  t_\nu&=\frac{(\num{5.0e-5})^2}{\num{3.30e-6}}
+  \simeq\SI{7.57e-4}{s},\\
+  \frac{t_\nu}{\tau}&\simeq\frac{\num{7.57e-4}}{\num{8.43e-5}}
+  \simeq\num{9.0}.
+\end{align}
+El temps de difusió viscosa és, doncs, unes nou vegades més gran que el temps de relaxació del transitori. Aquest resultat no permet justificar que la força de Basset sigui negligible durant el transitori ràpid de la \cref{fig:velocity_transient}; la memòria viscosa pot modificar-ne apreciablement la forma i la velocitat d'aproximació al règim terminal.
+
+Per a una excitació harmònica de freqüència angular $\omega$, el paràmetre rellevant és
+\begin{equation}
+  \chi=\frac{\omega R^2}{\nu}=\omega t_\nu.
+  \label{eq:basset_frequency_parameter}
+\end{equation}
+En l'aproximació lineal no estacionària, la magnitud relativa del terme de Basset respecte del drag de Stokes escala com $\sqrt{\chi}$. Si es pren una freqüència cardíaca il·lustrativa de $f=\SI{1}{Hz}$, de manera que $\omega=2\pi f$, s'obté
+\[
+  \chi=2\pi(1)(\num{7.57e-4})\simeq\num{4.76e-3},
+  \qquad \sqrt{\chi}\simeq\num{0.069}.
+\]
+Aquesta estimació, de l'ordre del 7\%, indica que la contribució harmònica pot ser més petita que durant el transitori ràpid, però no és exactament nul·la. A més, l'expressió de Basset s'ha escrit per al cas clàssic d'una esfera rígida; una bombolla amb interfície mòbil o parcialment immobilitzada pot requerir una formulació interfacial més específica. Per tant, el model presentat és útil per estudiar els mecanismes dominants i obtenir ordres de magnitud, però no resol la història viscosa.
+
+\subsection{Relació amb el monitoratge clínic}
+
+L'ecografia Doppler transcranial pot detectar senyals microembòlics transitoris d'alta intensitat (HITS/MES) en determinades condicions. La guia de pràctica de l'AIUM de 2023 resumeix criteris tècnics per identificar aquests senyals en el registre Doppler, mentre que el consens de Ringelstein et al. constitueix una referència clàssica per a la detecció de microèmbols. Els senyals poden correspondre a microembòlies gasoses o sòlides i també poden confondre's amb artefactes. En qualsevol cas, aquesta detecció és una tècnica de monitoratge independent del model mecànic desenvolupat aquí: no es dedueix de la diferència de velocitat calculada i requereix interpretació tècnica i clínica \cite{ringelstein_tcd_1998,droste_ringelstein_1998,aium_tcd_2023}.
+
+Per tant, el treball pot servir com a introducció teòrica a algunes forces que actuen sobre una bombolla, però no permet predir per si sol un ictus, establir un llindar d'obstrucció ni proposar una intervenció mèdica. Per arribar a aquestes aplicacions caldrien dades experimentals, models vasculars confinats i validació independent.
+
+% -----------------------------------------------------------------------------
+% CONCLUSIONS
+% -----------------------------------------------------------------------------
+\section{Conclusions}
+
+En aquesta memòria s'han desenvolupat dues descripcions matemàtiques complementàries de la dinàmica d'una bombolla gasosa immersa en un líquid.
+
+En primer lloc, s'ha obtingut l'equació de Rayleigh--Plesset. La conservació de la massa ha permès deduir el camp radial $u=R^2\dot R/r^2$. En integrar l'equació radial del moviment s'ha trobat la diferència de pressió necessària per accelerar el líquid. La tensió superficial introdueix el salt de Laplace $2\gamma/R$, mentre que la tensió normal viscosa aporta el terme $4\mu\dot R/R$. Per tancar l'equació s'ha introduït una llei politròpica per a la pressió del gas, referida a un estat d'equilibri.
+
+La linealització al voltant de $R_0$ ha conduït a un oscil·lador forçat amb freqüència natural $\omega_0$ i amortiment $\beta$. Aquesta aproximació permet estudiar petites oscil·lacions, però no substitueix la integració de l'equació no lineal quan les variacions de radi són grans.
+
+En segon lloc, s'ha formulat el moviment translacional mitjançant un balanç tipus Maxey--Riley. La força de Stokes s'ha justificat en el règim de Reynolds baix, i la massa afegida s'ha deduït calculant l'energia cinètica del líquid induït per una esfera. També s'ha inclòs la força associada a l'acceleració del fluid no pertorbat, necessària quan el flux és no estacionari. En dividir el seu coeficient per la massa efectiva, el coeficient d'acceleració resulta $\alpha\simeq3$ en el límit de gas molt poc dens. Per això, la solució harmònica conté els coeficients $a=U_a(K^2+3\omega^2)/(K^2+\omega^2)$ i $b=2U_aK\omega/(K^2+\omega^2)$. La resposta depèn, doncs, de la freqüència i no coincideix amb el flux per a qualsevol règim.
+
+L'exemple numèric considera un radi de \SI{50}{\micro\meter} i una condició inicial amb velocitat de la bombolla igual a la del líquid. El Reynolds relatiu creix de zero fins a aproximadament $0,050$, compatible amb el règim de Stokes per a la velocitat relativa calculada. La comparació amb el límit d'Hadamard--Rybczynski mostra que la mobilitat interfacial pot alterar el drag i la velocitat terminal. Tanmateix, l'estimació de Basset indica que la memòria viscosa no es pot ignorar necessàriament durant el transitori ràpid. Tot i això, el diàmetre de la bombolla és massa gran per assumir que pot circular lliurement per molts vasos de la microcirculació. El resultat és, per tant, una il·lustració matemàtica en un medi idealitzat, no una predicció clínica.
+
+La conclusió principal és metodològica: les equacions de la mecànica de fluids permeten identificar i quantificar mecanismes rellevants, però la validesa fisiològica depèn de les condicions de contorn, de la reologia de la sang, de la mida i forma de la bombolla i de la interacció amb les parets. Una aplicació clínica exigiria un model més complet i una validació experimental específica.
+
+% -----------------------------------------------------------------------------
+% BIBLIOGRAFIA
+% -----------------------------------------------------------------------------
+\newpage
+\printbibliography[title={Bibliografia}]
+
+\end{document}
