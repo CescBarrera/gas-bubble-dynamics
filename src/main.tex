@@ -34,7 +34,7 @@
 \usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
 \addbibresource{referencies.bib}
 % Bibliografia lleugerament compactada per evitar una darrera pagina gairebe buida.
-\AtBeginBibliography{\small\setlength{\bibitemsep}{0.15\baselineskip}}
+\AtBeginBibliography{\footnotesize\setlength{\bibitemsep}{0.1\baselineskip}}
 
 % Disseny i figures
 \usepackage[a4paper,margin=2.6cm,headheight=15pt]{geometry}
@@ -42,7 +42,6 @@
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{caption}
-\usepackage{tcolorbox}
 \usepackage{setspace}
 \onehalfspacing
 
@@ -55,7 +54,7 @@
 \hypersetup{
   pdftitle={Modelització biofísica de la dinàmica de bombolles gasoses en un líquid idealitzat},
   pdfauthor={Cesc Barrera Serra},
-  pdfsubject={Anàlisi radial i translacional d’una bombolla gasosa en un líquid},
+  pdfsubject={Anàlisi radial i translacional d'una bombolla gasosa en un líquid},
   pdfkeywords={embòlia gasosa, Rayleigh--Plesset, massa afegida, Stokes, biofísica}
 }
 \usepackage[nameinlink,noabbrev]{cleveref}
@@ -67,6 +66,8 @@
 \Crefname{table}{Taula}{Taules}
 \crefname{section}{secció}{seccions}
 \Crefname{section}{Secció}{Seccions}
+\crefname{subsection}{secció}{seccions}
+\Crefname{subsection}{Secció}{Seccions}
 
 % Colors i format
 \definecolor{darkblue}{RGB}{30,60,110}
@@ -90,7 +91,6 @@
 \newcommand{\dd}{\,\mathrm{d}}
 \newcommand{\Dt}{\frac{D}{Dt}}
 \newcommand{\Rey}{\mathrm{Re}}
-\newcommand{\Ca}{\mathrm{Ca}}
 \newcommand{\Ma}{m_{\mathrm{a}}}
 \newcommand{\Mf}{m_{\mathrm{f}}}
 \newcommand{\Mb}{m_{\mathrm{b}}}
@@ -156,7 +156,7 @@
   			
   			Aquest treball parteix del meu plantejament del problema físic, de l'organització general del contingut i del desenvolupament inicial dels models i les seves equacions.
   			
-  			Durant la seva elaboració, he utilitzat ChatGPT (OpenAI) com a eina d'assistència en diferents tasques: revisió i desenvolupament de deduccions matemàtiques, detecció d'inconsistències, comprovació de càlculs numèrics, millora de la redacció i preparació del codi LaTeX. També n'he utilitzat l'assistència per generar i modificar el codi de les representacions gràfiques.
+  			Durant la seva elaboració, he utilitzat ChatGPT (OpenAI) com a eina d'assistència en diferents tasques: revisió i desenvolupament de deduccions matemàtiques, detecció d'inconsistències, comprovació de càlculs numèrics, millora de la redacció i preparació del codi LaTeX. També n'he utilitzat l'assistència per generar i modificar el codi Python (\texttt{genera\_figures.py}) que produeix les dues figures del treball: el camp de velocitats del potencial de l'esfera (\cref{fig:streamlines}) i la resposta transitòria translacional (\cref{fig:velocity_transient}).
   			
   			Les propostes i els continguts generats amb aquesta eina han estat revisats i seleccionats abans d'incorporar-los al document. Les decisions finals sobre les hipòtesis, el plantejament dels models, la interpretació dels resultats i les conclusions reflecteixen el meu criteri. Assumeixo la responsabilitat del document final, de la verificació dels resultats i de la comprensió i justificació del contingut que s'hi presenta.
   			
@@ -224,7 +224,7 @@ $G$ & Acceleració gravitatòria efectiva per unitat de massa en el model 1D & \
 $u_T$ & Velocitat terminal del model translacional & \si{m.s^{-1}}\\
 $\tau$ & Temps de relaxació translacional, $1/K$ & \si{s}\\
 $a_f$ & Acceleració material local del líquid no pertorbat & \si{m.s^{-2}}\\
-$C_D$ & Coeficient dimensional d'arrossegament lineal, $6\pi\mu R$ & \si{kg.s^{-1}}\\
+$\xi$ & Coeficient de fricció de Stokes (arrossegament lineal), $6\pi\mu R$ & \si{kg.s^{-1}}\\
 $p_L$ & Pressió del líquid a la interfície & \si{Pa}\\
 $p_{B0}$ & Pressió absoluta del gas en l'estat d'equilibri & \si{Pa}\\
 $\nu$ & Viscositat cinemàtica del líquid, $\mu/\rho_f$ & \si{m^2.s^{-1}}\\
@@ -267,7 +267,7 @@ Els objectius concrets són:
   \item comprovar els ordres de magnitud i identificar les limitacions que impedeixen interpretar els resultats com a prediccions clíniques.
 \end{enumerate}
 
-\subsection{Abast i criteri d'interpretació}
+\subsection{Abast i criteri d'interpretació}\label{sec:abast}
 Al llarg del text es distingeix entre una \emph{deducció matemàtica} —conseqüència de les equacions i hipòtesis declarades— i una \emph{interpretació fisiològica}, que necessita dades i validació addicionals. Els paràmetres numèrics s'utilitzen com a exemple d'ordre de magnitud, no com a valors universals de la sang ni com a descripció d'un vas concret.
 
 % -----------------------------------------------------------------------------
@@ -301,7 +301,7 @@ Per al moviment del centre de la bombolla s'assumeix que:
   \item per obtenir una equació diferencial ordinària manejable s'ometen la força de Basset (memòria viscosa), les forces de sustentació i les correccions per gradients espacials. Aquesta omissió és una truncació del model, no una afirmació que la memòria viscosa sigui sempre negligible; se n'avalua l'ordre de magnitud a la discussió. També s'ometen la deformació i la fragmentació.
 \end{enumerate}
 
-La sang és una suspensió de cèl·lules i no té una viscositat única independent del diàmetre del vas, del cabal i de l'hematòcrit. En microvasos caldria utilitzar una viscositat aparent adequada i, sovint, un model reològic més detallat \cite{secomb_pries_2013}. Per tant, $\mu$ s'interpretarà aquí com un paràmetre efectiu constant d'un model simplificat.
+La viscositat $\mu$ s'interpreta com un paràmetre efectiu constant; les conseqüències d'aquesta i de les altres hipòtesis es discuteixen conjuntament a la \cref{sec:limitacions}.
 
 % -----------------------------------------------------------------------------
 % DINÀMICA RADIAL
@@ -622,7 +622,7 @@ on s'han definit
   \omega_0^2=\frac{3\kappa p_{B0}-2\gamma/R_0}{\rho_fR_0^2}.}
   \label{eq:radial_frequency}
 \end{equation}
-La magnitud $\omega_0$ és la freqüència natural angular del model lineal i $\beta$ és el coeficient d'amortiment en la forma estàndard de l'oscil·lador. L'equilibri lineal és estable davant petites pertorbacions si el terme restaurador és positiu:
+La magnitud $\omega_0$ és la freqüència natural angular del model lineal i $\beta$ és el coeficient d'amortiment (una taxa, en \si{s^{-1}}) en la forma estàndard de l'oscil·lador. En aquest treball $\beta$ només té aquest significat; quan cal la mesura adimensional de l'amortiment s'usa la raó $\zeta=\beta/\omega_0$. L'equilibri lineal és estable davant petites pertorbacions si el terme restaurador és positiu:
 \begin{equation}
   3\kappa p_{B0}-\frac{2\gamma}{R_0}>0.
 \end{equation}
@@ -686,12 +686,12 @@ Per il·lustrar el salt de Laplace, considerem el radi de referència $R_0=\SI{5
   =\frac{2\times\num{0.056}}{\num{5.0}\times10^{-5}}\\
   &=\SI{2240}{Pa}.
 \end{align}
-Si es compara amb una pressió arterial mitjana transmural de \SI{100}{mmHg}, és a dir, aproximadament \SI{13.3}{kPa}, el quocient és
+Si es compara amb una pressió arterial mitjana de \SI{100}{mmHg} (pressió manomètrica, és a dir, mesurada respecte de l'atmosfera), aproximadament \SI{13.3}{kPa}, el quocient és
 \begin{equation}
   \frac{\Delta p_{\mathrm{surf}}}{\SI{13.3}{kPa}}
   \simeq \num{0.168}\simeq \num{16.8}\%.
 \end{equation}
-Aquesta comparació indica que el salt de Laplace pot ser del mateix ordre que una fracció apreciable de la pressió transmural considerada. No significa, però, que sigui una fracció universal de la pressió arterial ni que permeti predir per si sol una oclusió.
+Aquesta comparació indica que el salt de Laplace pot ser una fracció apreciable de la pressió arterial mitjana considerada. Cal remarcar que aquesta pressió és la del líquid que envolta la bombolla, $p_{\infty,0}$; no s'ha de confondre amb la pressió transmural, que és la diferència entre la pressió dins i fora de la paret del vas, és rellevant per a la mecànica de la paret i no intervé en aquest model. No significa, però, que sigui una fracció universal de la pressió arterial ni que permeti predir per si sol una oclusió.
 
 Cal distingir pressió absoluta i pressió manomètrica. A la llei del gas s'han d'utilitzar pressions absolutes. Si es pren una atmosfera de referència de \SI{101.325}{kPa}, una pressió mitjana manomètrica de \SI{13.3}{kPa} correspon a
 \[
@@ -714,7 +714,27 @@ Amb $\rho_f=\SI{1060}{kg.m^{-3}}$, $\mu=\SI{3.5e-3}{Pa.s}$, $R_0=\SI{50}{\micro\
   \omega_0\simeq\SI{4.29e5}{rad.s^{-1}},
   \qquad f_0=\frac{\omega_0}{2\pi}\simeq\SI{68.3}{kHz}.
 \]
-Aquest valor és només el resultat del model politròpic lineal amb els paràmetres escollits. No s'ha d'interpretar com una freqüència mesurada d'una bombolla vascular real: les pèrdues tèrmiques, la difusió, la composició del gas, la reologia sanguínia i la presència de parets poden modificar substancialment la resposta. La literatura sobre microbombolles d'ultrasons mostra, precisament, la importància de la mida, del recobriment i de la interacció amb el camp acústic \cite{qin_caskey_ferrara_2009}.
+El coeficient d'amortiment viscós \cref{eq:radial_frequency} val
+\[
+  \beta=\frac{2\mu}{\rho_fR_0^2}
+  =\frac{2(\num{3.5e-3})}{1060(\num{5.0e-5})^2}
+  \simeq\SI{2.64e3}{s^{-1}},
+  \qquad
+  \zeta=\frac{\beta}{\omega_0}\simeq\num{6.2e-3},
+\]
+és a dir, un temps d'esmorteïment $1/\beta\simeq\SI{0.38}{ms}$ i un factor de qualitat $Q=\omega_0/(2\beta)\simeq81$. L'oscil·lador radial és, doncs, molt poc amortit pel terme viscós. Aquest és només l'amortiment viscós del model: en bombolles reals s'hi afegeixen l'amortiment tèrmic i el de radiació acústica, que no s'han inclòs i que poden ser més grans, de manera que el valor real de $Q$ seria menor.
+
+Aquest valor de $\omega_0$ és el del model politròpic lineal amb els paràmetres escollits, no una freqüència mesurada; els efectes que el poden modificar (pèrdues tèrmiques, difusió, composició del gas, recobriment de la interfície) es discuteixen a la \cref{sec:radial_discussio} \cite{qin_caskey_ferrara_2009}.
+
+\subsection{Exemple de resposta radial forçada}
+
+Per avaluar la solució \cref{eq:linear_radial} amb un forçament de tipus cardíac, prenem com a exemple il·lustratiu una pulsació de pressió d'amplitud $\Delta p_a=\SI{20}{mmHg}\simeq\SI{2.67}{kPa}$ (la meitat de la diferència entre \SI{120}{mmHg} i \SI{80}{mmHg}) i una freqüència $f=\SI{1.2}{Hz}$ ($\omega\simeq\SI{7.54}{rad.s^{-1}}$). Com que $\omega\ll\omega_0$, el denominador de l'amplitud està dominat per $\omega_0^2$ i la resposta és quasiestàtica:
+\[
+  |x|\simeq\frac{\Delta p_a}{\rho_fR_0^2\omega_0^2}
+  =\frac{\Delta p_a}{3\kappa p_{B0}-2\gamma/R_0}
+  \simeq\num{5.5e-3}\quad(\kappa=\num{1.4}),
+\]
+és a dir, una variació de radi d'uns \SI{0.27}{\micro\meter} ($0,55\%$ de $R_0$), en oposició de fase amb la pressió i amb un desfasament addicional de l'ordre de $10^{-7}$\,rad. A una freqüència tan baixa el gas té temps d'intercanviar calor amb el líquid i és més adequat el límit isoterm, $\kappa=1$, que dona $|x|\simeq\num{7.7e-3}$ (uns \SI{0.38}{\micro\meter}). En tots dos casos $|x|\ll1$, de manera que la linealització és coherent amb aquest forçament.
 
 % -----------------------------------------------------------------------------
 % DINÀMICA TRANSLACIONAL
@@ -958,7 +978,7 @@ Així, el potencial és
   \boxed{\phi(r,\theta)=-\frac{UR^3}{2r^2}\cos\theta.}
   \label{eq:added_potential}
 \end{equation}
-Aquesta és la solució de dipol per al moviment potencial exterior d’una esfera en translació, vàlida en el líquid ideal, incompressible i no confinat adoptat en aquesta deducció \cite{batchelor_1967,brennen_1995}.
+Aquesta és la solució de dipol per al moviment potencial exterior d'una esfera en translació, vàlida en el líquid ideal, incompressible i no confinat adoptat en aquesta deducció \cite{batchelor_1967,brennen_1995}.
 
 El camp instantani corresponent a aquestes expressions es representa a la \cref{fig:streamlines}. La figura s'ha generat directament a partir de les components de velocitat anteriors, sense introduir parets ni angles addicionals.
 
@@ -1113,13 +1133,13 @@ La força associada a l'acceleració del fluid no pertorbat és necessària quan
 
 Projectem \cref{eq:MR_sphere} sobre l'eix $x$. Definim
 \[
-  M=m_b+m_a,\qquad C_D=6\pi\mu R,
-  \qquad K=\frac{C_D}{M}.
+  M=m_b+m_a,\qquad \xi=6\pi\mu R,
+  \qquad K=\frac{\xi}{M}.
 \]
-En aquesta memòria $C_D$ designa el coeficient dimensional de proporcionalitat de la força de Stokes, $6\pi\mu R$, i no el coeficient d'arrossegament adimensional que també s'anomena habitualment $C_D$. Per això té unitats de $\si{kg.s^{-1}}$. La constant $K=C_D/M$ té unitats de $\si{s^{-1}}$. La projecció de l'equació és
+El coeficient $\xi$ és el coeficient de fricció de la força de Stokes, $6\pi\mu R$, i té unitats de $\si{kg.s^{-1}}$; s'evita el símbol $C_D$, que habitualment designa el coeficient d'arrossegament adimensional. La constant $K=\xi/M$ té unitats de $\si{s^{-1}}$. La projecció de l'equació és
 \[
   M\dot u_b=(\rho_g-\rho_f)V_bg_{\parallel}
-  +C_D(u_f-u_b)+\frac32\rho_fV_b a_f,
+  +\xi(u_f-u_b)+\frac32\rho_fV_b a_f,
 \]
 on $a_f=D u_f/Dt$ és l'acceleració material local del fluid. Dividint per $M$ i aïllant $\dot u_b$:
 \begin{equation}
@@ -1349,7 +1369,7 @@ Acceleració gravitatòria projectada & $g_{\parallel}$ & \SI{9.81}{m.s^{-2}}\\
 \label{tab:parameters}
 \end{table}
 
-Els valors adoptats es recullen a la \cref{tab:parameters}. La densitat i la viscositat s'utilitzen com a valors efectius representatius escollits per construir un exemple d'ordre de magnitud; no constitueixen un conjunt de propietats mesurades d'una bombolla intravascular concreta. En particular, la viscositat aparent de la sang depèn del diàmetre del vas i de la microestructura cel·lular; el valor constant de la taula és una simplificació \cite{secomb_pries_2013}. La velocitat mitjana $u_m=\SI{0.5}{m.s^{-1}}$ és una dada imposada per a l'exemple matemàtic, no una afirmació que aquesta sigui la velocitat típica d'una arteriola.
+Els valors adoptats es recullen a la \cref{tab:parameters}. Fonts dels valors: la densitat de la sang total mesurada és de \SI{1062}{kg.m^{-3}} a \SI{4}{\celsius} i \SI{1051}{kg.m^{-3}} a \SI{37}{\celsius} \cite{trudnowski_rico_1974}, de manera que \SI{1060}{kg.m^{-3}} sobreestima lleugerament (un 1\%) el valor a temperatura corporal; la tensió superficial de la sang total mesurada en 71 subjectes sans és de $\num{55.9}\pm\SI{3.6e-3}{N.m^{-1}}$ (a \SI{22}{\celsius}) \cite{hrncir_rosina_1997}, d'on el valor $\gamma=\SI{0.056}{N.m^{-1}}$; la viscositat de \SI{3.5e-3}{Pa.s} és un valor efectiu dins del rang de la sang a cisallament alt en vasos grans \cite{secomb_pries_2013}; i la densitat de l'aire és la de condicions ambientals (\SI{1.2}{kg.m^{-3}}), mentre que a \SI{37}{\celsius} i a la pressió d'equilibri $p_{B0}$ seria $\rho_g=p_{B0}M_{\mathrm{aire}}/(\mathcal{R}T)\simeq\SI{1.31}{kg.m^{-3}}$; la diferència no afecta els resultats, perquè $m_b$ és un $0,2\%$ de $m_a$. Com s'ha indicat a la \cref{sec:abast}, són valors d'exemple d'ordre de magnitud. La velocitat mitjana $u_m=\SI{0.5}{m.s^{-1}}$ és una dada imposada per a l'exemple matemàtic, no una afirmació que aquesta sigui la velocitat típica d'una arteriola.
 
 \subsection{Volum i massa afegida}
 
@@ -1390,11 +1410,11 @@ La massa real del gas és aproximadament un $0,23\%$ de la massa afegida. Per al
 \]
 El coeficient dimensional d'arrossegament lineal és
 \[
-  C_D=6\pi\mu R.
+  \xi=6\pi\mu R.
 \]
 Per tant, el coeficient de relaxació és
 \[
-  K=\frac{C_D}{M}=\frac{6\pi\mu R}{m_b+m_a}.
+  K=\frac{\xi}{M}=\frac{6\pi\mu R}{m_b+m_a}.
 \]
 Substituint els valors numèrics:
 \begin{align}
@@ -1455,7 +1475,16 @@ El nombre de Reynolds màxim és
   {\num{3.5e-3}}\\
   &\simeq\num{0.050}.
 \end{align}
-Així, dins del model, el nombre de Reynolds evoluciona de $0$ fins a aproximadament $0,050$. La hipòtesi de baix Reynolds és coherent amb aquest exemple, encara que no garanteix la validesa de les altres hipòtesis, com ara la distància a les parets o la immobilització de la interfície.
+Així, dins del model, el nombre de Reynolds evoluciona de $0$ fins a aproximadament $0,050$. La hipòtesi de baix Reynolds és coherent amb aquest exemple (les altres hipòtesis es discuteixen a la \cref{sec:limitacions}).
+
+\subsection{Resposta a un flux pulsàtil}
+
+Per avaluar la solució sinusoïdal \cref{eq:solution_sinusoidal}, prenem com a exemple una pulsació de velocitat d'amplitud $U_a=\SI{0.2}{m.s^{-1}}$ al voltant de $u_m=\SI{0.5}{m.s^{-1}}$, amb $f=\SI{1.2}{Hz}$ ($\omega\simeq\SI{7.54}{rad.s^{-1}}$). Com que $K\simeq\SI{1.19e4}{s^{-1}}\gg\omega$, s'aplica el límit de baixa freqüència:
+\[
+  a\simeq U_a\Bigl(1+\frac{2\omega^2}{K^2}\Bigr)\simeq\SI{0.2}{m.s^{-1}},\qquad
+  b=2U_a\frac{K\omega}{K^2+\omega^2}\simeq\SI{2.5e-4}{m.s^{-1}}.
+\]
+La bombolla segueix la pulsació del líquid amb un retard de fase $b/a\simeq\num{1.3e-3}$\,rad (uns \SI{0.17}{ms}) i una velocitat relativa oscil·lant d'amplitud $\simeq\SI{2.5e-4}{m.s^{-1}}$, que correspon a un Reynolds relatiu $\simeq\num{0.008}$. La part harmònica és, per tant, encara més petita que la diferència terminal deguda a la flotabilitat.
 
 \subsection{Comparació amb el límit d'interfície mòbil}
 
@@ -1478,20 +1507,18 @@ El càlcul mostra que, sota les hipòtesis adoptades, la velocitat terminal dife
 \[
   \frac{u_m-u_T}{u_m}\times100\%\simeq\num{0.33}\%.
 \]
-Això no demostra que qualsevol bombolla sanguínia es mogui sempre més lentament que la sang. La correcció canvia de signe si s'inverteix l'orientació del flux respecte de la gravetat, i també canvia si es modifica la llei d'arrossegament, la mida de la bombolla o la geometria del vas.
-
-A més, una bombolla de diàmetre \SI{100}{\micro\meter} és molt més gran que el diàmetre de molts capil·lars i d'una part de la microcirculació. En aquests casos la hipòtesi d'una esfera lliure en un medi infinit deixa de ser adequada: poden aparèixer deformació, oclusió parcial, contacte amb la paret, canvis de forma i interaccions amb els eritròcits. Per tant, aquest exemple no s'ha d'utilitzar per inferir una trajectòria real en el cervell ni un temps de residència clínic.
+Aquest efecte és molt petit: és inferior a la incertesa dels paràmetres d'entrada (per exemple, la viscositat de la sang pot variar més d'un 30\% \cite{secomb_pries_2013}) i a l'efecte de la condició interfacial (apartat anterior). Per tant, l'exemple no permet extreure conclusions quantitatives sobre la trajectòria; el que sí mostra és que, per a aquesta mida, la bombolla segueix el flux gairebé exactament, tant en flux constant com pulsàtil, i que la diferència de velocitat ($\propto R^2$, a través de $G/K$) només esdevindria apreciable per a bombolles més grans. Tampoc no demostra que qualsevol bombolla sanguínia es mogui sempre més lentament que la sang. La correcció canvia de signe si s'inverteix l'orientació del flux respecte de la gravetat, i també canvia si es modifica la llei d'arrossegament, la mida de la bombolla o la geometria del vas.
 
 % -----------------------------------------------------------------------------
 % DISCUSSIÓ I LIMITACIONS
 % -----------------------------------------------------------------------------
 \section{Discussió i limitacions del model}
 
-\subsection{Què descriu correctament el model radial}
+\subsection{Què descriu correctament el model radial}\label{sec:radial_discussio}
 
 La deducció radial mostra com la inèrcia del líquid exterior, la diferència de pressió, la tensió superficial i la dissipació viscosa contribueixen a l'evolució de $R(t)$. La llei politròpica tanca el sistema i permet estudiar l'estabilitat local al voltant d'un radi d'equilibri. La linealització proporciona una freqüència natural i un amortiment dins de les hipòtesis adoptades.
 
-Tanmateix, el model no incorpora intercanvi de gas amb el líquid, ni efectes tèrmics detallats, ni una interfície amb recobriment elàstic. En microbombolles mèdiques, les closques estabilitzadores poden canviar de manera important la dinàmica i no s'han de confondre amb una bombolla d'aire sense recobriment \cite{qin_caskey_ferrara_2009}.
+Tanmateix, el model no incorpora intercanvi de gas amb el líquid, ni efectes tèrmics detallats (l'amortiment tèrmic i acústic no s'hi inclou, de manera que el valor $Q\simeq81$ és una cota superior), ni una interfície amb recobriment elàstic. Per això la freqüència $\omega_0$ calculada no s'ha d'identificar amb la d'una bombolla vascular real. En microbombolles mèdiques, les closques estabilitzadores poden canviar de manera important la dinàmica i no s'han de confondre amb una bombolla d'aire sense recobriment \cite{qin_caskey_ferrara_2009}.
 
 \subsection{Què descriu correctament el model translacional}
 
@@ -1499,15 +1526,15 @@ L'equació translacional posa de manifest que l'acceleració de la bombolla dep�
 
 La presència de surfactants pot immobilitzar parcialment una interfície, però el grau d'immobilització depèn de processos dinàmics. Una bombolla neta, una bombolla amb interfície parcialment contaminada i una esfera rígida no tenen necessàriament el mateix arrossegament \cite{manikantan_squires_2020}. Per això el coeficient $6\pi\mu R$ és una hipòtesi de model que s'ha de validar abans d'aplicar-la a un cas concret.
 
-\subsection{Limitacions fisiològiques}
+\subsection{Limitacions fisiològiques}\label{sec:limitacions}
 
 Les limitacions principals són:
 \begin{enumerate}[label=\arabic*)]
   \item \textbf{Reologia de la sang.} La sang és una suspensió de cèl·lules deformables; la viscositat aparent depèn del diàmetre vascular i de les condicions de flux. Un valor constant de $\mu$ és només una aproximació \cite{secomb_pries_2013}.
-  \item \textbf{Confinament vascular.} Les parets alteren el camp de velocitats, l'arrossegament i la massa afegida. La correcció pot ser important quan el diàmetre de la bombolla no és molt menor que el del vas.
+  \item \textbf{Confinament vascular i mida.} Les parets alteren el camp de velocitats, l'arrossegament i la massa afegida. La correcció pot ser important quan el diàmetre de la bombolla no és molt menor que el del vas; en particular, la bombolla de l'exemple (\SI{100}{\micro\meter} de diàmetre) no pot circular lliurement per bona part de la microcirculació, de manera que l'exemple no serveix per inferir trajectòries ni temps de residència reals.
   \item \textbf{Forma de la bombolla.} Les bombolles intravasculars poden deformar-se i adoptar geometries no esfèriques; la geometria es pot veure alterada pel confinament i pel contacte amb la paret \cite{muth_shank_2000,eckmann_comment_2000}.
   \item \textbf{Interfície i composició.} Les proteïnes, els lípids i altres espècies adsorbides poden modificar la tensió superficial i la mobilitat interfacial. No s'ha modelat la seva cinètica \cite{manikantan_squires_2020}.
-  \item \textbf{Forces i efectes no inclosos.} S'han omès la força de Basset, la sustentació, els efectes de gradients de velocitat, la fragmentació, la dissolució i les interaccions amb eritròcits.
+  \item \textbf{Forces i efectes no inclosos.} S'han omès la força de Basset (la seva magnitud s'avalua a la subsecció següent), la sustentació, els efectes de gradients de velocitat, la fragmentació, la dissolució i les interaccions amb eritròcits.
   \item \textbf{Acoblament incomplet.} En la part translacional s'ha mantingut $R$ constant. En un model plenament acoblat, $V_b(t)$, $m_a(t)$ i $K(t)$ variarien amb el radi; les equacions de radi i de trajectòria s'haurien de resoldre conjuntament.
 \end{enumerate}
 
@@ -1520,7 +1547,7 @@ La força de Basset representa la dependència de la força hidrodinàmica respe
   \qquad \nu=\frac{\mu}{\rho_f},
   \label{eq:basset_force}
 \end{equation}
-on $U_{\mathrm{rel}}$ és la velocitat relativa i $\nu$ la viscositat cinemàtica. Aquesta és la forma clàssica del terme de memòria per a una esfera rígida en el règim de Stokes no estacionari \cite{maxey_riley_1983}. El nucli $(t-s)^{-1/2}$ mostra que la força depèn no sols del valor instantani del lliscament, sinó també de com aquest ha evolucionat anteriorment. Aquesta contribució s'ha omès en l'EDO translacional per mantenir una resolució analítica elemental; per tant, la solució exponencial obtinguda és exacta per al model reduït, però no necessàriament per a la dinàmica hidrodinàmica completa.
+on $U_{\mathrm{rel}}$ és la velocitat relativa i $\nu$ la viscositat cinemàtica. Aquesta és la forma clàssica del terme de memòria per a una esfera rígida en el règim de Stokes no estacionari \cite{maxey_riley_1983}. El nucli $(t-s)^{-1/2}$ mostra que la força depèn no només del valor instantani del lliscament, sinó també de com aquest ha evolucionat anteriorment. Aquesta contribució s'ha omès en l'EDO translacional per mantenir una resolució analítica elemental; per tant, la solució exponencial obtinguda és exacta per al model reduït, però no necessàriament per a la dinàmica hidrodinàmica completa.
 
 Per valorar si l'omissió és raonable, comparem el temps de difusió viscosa a escala del radi,
 \[
@@ -1543,12 +1570,18 @@ Per a una excitació harmònica de freqüència angular $\omega$, el paràmetre 
   \chi=\frac{\omega R^2}{\nu}=\omega t_\nu.
   \label{eq:basset_frequency_parameter}
 \end{equation}
-En l'aproximació lineal no estacionària, la magnitud relativa del terme de Basset respecte del drag de Stokes escala com $\sqrt{\chi}$. Si es pren una freqüència cardíaca il·lustrativa de $f=\SI{1}{Hz}$, de manera que $\omega=2\pi f$, s'obté
+En l'aproximació lineal no estacionària, la magnitud relativa del terme de Basset respecte del drag de Stokes escala com $\sqrt{\chi}$. Si es pren la mateixa freqüència cardíaca il·lustrativa que a la resposta pulsàtil, $f=\SI{1.2}{Hz}$, de manera que $\omega=2\pi f$, s'obté
 \[
-  \chi=2\pi(1)(\num{7.57e-4})\simeq\num{4.76e-3},
-  \qquad \sqrt{\chi}\simeq\num{0.069}.
+  \chi=2\pi(\num{1.2})(\num{7.57e-4})\simeq\num{5.71e-3},
+  \qquad \sqrt{\chi}\simeq\num{0.076}.
 \]
-Aquesta estimació, de l'ordre del 7\%, indica que la contribució harmònica pot ser més petita que durant el transitori ràpid, però no és exactament nul·la. A més, l'expressió de Basset s'ha escrit per al cas clàssic d'una esfera rígida; una bombolla amb interfície mòbil o parcialment immobilitzada pot requerir una formulació interfacial més específica. Per tant, el model presentat és útil per estudiar els mecanismes dominants i obtenir ordres de magnitud, però no resol la història viscosa.
+Aquesta estimació, de l'ordre del 8\%, indica que la contribució harmònica pot ser més petita que durant el transitori ràpid, però no és exactament nul·la.
+
+Les dues estimacions anteriors corresponen a \emph{règims diferents} i no es contradiuen; la conclusió s'ha de donar separadament per a cadascun:
+\begin{itemize}
+  \item \textbf{Transitori ràpid} (escala $\tau=1/K$, \cref{fig:velocity_transient}). Com que $t_\nu/\tau\simeq9$, la memòria viscosa \emph{no} es pot negligir: la forma de la corba i el temps d'aproximació al règim terminal de la figura són només qualitatius. En canvi, la velocitat terminal $u_T$ sí que és fiable dins del model, perquè en l'estat estacionari la velocitat relativa és constant i el terme de Basset \cref{eq:basset_force} s'anul·la.
+  \item \textbf{Resposta harmònica de baixa freqüència} (pulsació cardíaca, $f=\SI{1.2}{Hz}$). Aquí $\sqrt{\chi}\simeq\num{0.076}$, i la força de Basset és una correcció d'uns quants per cent sobre l'arrossegament de Stokes; la solució harmònica de l'EDO reduïda és una bona aproximació.
+\end{itemize} A més, l'expressió de Basset s'ha escrit per al cas clàssic d'una esfera rígida; una bombolla amb interfície mòbil o parcialment immobilitzada pot requerir una formulació interfacial més específica. Per tant, el model presentat és útil per estudiar els mecanismes dominants i obtenir ordres de magnitud, però no resol la història viscosa.
 
 \subsection{Relació amb el monitoratge clínic}
 
@@ -1565,13 +1598,13 @@ En aquesta memòria s'han desenvolupat dues descripcions matemàtiques complemen
 
 En primer lloc, s'ha obtingut l'equació de Rayleigh--Plesset. La conservació de la massa ha permès deduir el camp radial $u=R^2\dot R/r^2$. En integrar l'equació radial del moviment s'ha trobat la diferència de pressió necessària per accelerar el líquid. La tensió superficial introdueix el salt de Laplace $2\gamma/R$, mentre que la tensió normal viscosa aporta el terme $4\mu\dot R/R$. Per tancar l'equació s'ha introduït una llei politròpica per a la pressió del gas, referida a un estat d'equilibri.
 
-La linealització al voltant de $R_0$ ha conduït a un oscil·lador forçat amb freqüència natural $\omega_0$ i amortiment $\beta$. Aquesta aproximació permet estudiar petites oscil·lacions, però no substitueix la integració de l'equació no lineal quan les variacions de radi són grans.
+La linealització al voltant de $R_0$ ha conduït a un oscil·lador forçat amb freqüència natural $\omega_0$ i amortiment $\beta$; per a l'exemple ($R_0=\SI{50}{\micro\meter}$), $f_0\simeq\SI{68}{kHz}$ i $\beta\simeq\SI{2.6e3}{s^{-1}}$ ($Q\simeq81$), i una pulsació cardíaca de \SI{20}{mmHg} només fa variar el radi un $0,5$--$0,8\%$. Aquesta aproximació permet estudiar petites oscil·lacions, però no substitueix la integració de l'equació no lineal quan les variacions de radi són grans.
 
 En segon lloc, s'ha formulat el moviment translacional mitjançant un balanç tipus Maxey--Riley. La força de Stokes s'ha justificat en el règim de Reynolds baix, i la massa afegida s'ha deduït calculant l'energia cinètica del líquid induït per una esfera. També s'ha inclòs la força associada a l'acceleració del fluid no pertorbat, necessària quan el flux és no estacionari. En dividir el seu coeficient per la massa efectiva, el coeficient d'acceleració resulta $\alpha\simeq3$ en el límit de gas molt poc dens. Per això, la solució harmònica conté els coeficients $a=U_a(K^2+3\omega^2)/(K^2+\omega^2)$ i $b=2U_aK\omega/(K^2+\omega^2)$. La resposta depèn, doncs, de la freqüència i no coincideix amb el flux per a qualsevol règim.
 
-L'exemple numèric considera un radi de \SI{50}{\micro\meter} i una condició inicial amb velocitat de la bombolla igual a la del líquid. El Reynolds relatiu creix de zero fins a aproximadament $0,050$, compatible amb el règim de Stokes per a la velocitat relativa calculada. La comparació amb el límit d'Hadamard--Rybczynski mostra que la mobilitat interfacial pot alterar el drag i la velocitat terminal. Tanmateix, l'estimació de Basset indica que la memòria viscosa no es pot ignorar necessàriament durant el transitori ràpid. Tot i això, el diàmetre de la bombolla és massa gran per assumir que pot circular lliurement per molts vasos de la microcirculació. El resultat és, per tant, una il·lustració matemàtica en un medi idealitzat, no una predicció clínica.
+L'exemple numèric considera un radi de \SI{50}{\micro\meter} i una condició inicial amb velocitat de la bombolla igual a la del líquid. El Reynolds relatiu creix de zero fins a aproximadament $0,050$, compatible amb el règim de Stokes per a la velocitat relativa calculada. La comparació amb el límit d'Hadamard--Rybczynski mostra que la mobilitat interfacial pot alterar el drag i la velocitat terminal. Tanmateix, l'estimació de Basset indica que la memòria viscosa no es pot ignorar durant el transitori ràpid (la forma del transitori és només qualitativa), mentre que és una correcció petita, d'un 8\% aproximadament, per a la resposta harmònica a freqüència cardíaca; la velocitat terminal no en depèn. La diferència entre la velocitat terminal i la del líquid és només d'un $0,33\%$, inferior a la incertesa dels paràmetres, de manera que l'exemple mostra sobretot que una bombolla d'aquesta mida segueix el flux gairebé exactament.
 
-La conclusió principal és metodològica: les equacions de la mecànica de fluids permeten identificar i quantificar mecanismes rellevants, però la validesa fisiològica depèn de les condicions de contorn, de la reologia de la sang, de la mida i forma de la bombolla i de la interacció amb les parets. Una aplicació clínica exigiria un model més complet i una validació experimental específica.
+La conclusió principal és metodològica: les equacions de la mecànica de fluids permeten identificar i quantificar mecanismes rellevants en un medi idealitzat. Les hipòtesis que impedeixen fer-ne una predicció clínica es recullen a la \cref{sec:limitacions}; superar-les exigiria un model més complet i validació experimental.
 
 % -----------------------------------------------------------------------------
 % BIBLIOGRAFIA
